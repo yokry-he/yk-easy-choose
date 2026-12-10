@@ -2,9 +2,9 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><title>点饼点酱 · 微信小程序交互预览</title>
 <style>
 /*CSS*/
-.preview .library-screen{height:100dvh}.library-scroll{overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain}.library-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.preview .list-screen{height:100dvh}.list-scroll{overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain}.list-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .preview-picker-wrap{position:relative}.preview-picker-wrap:focus-within{outline:3px solid var(--accent);outline-offset:2px}.preview-picker{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-*{box-sizing:border-box}body{margin:0;background:var(--preview-bg,#eae7dc)}button{cursor:pointer}button:disabled{cursor:default}button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.preview{max-width:460px;margin:0 auto;min-height:100dvh;box-shadow:0 0 65px #0002}.nav,.dialog{max-width:460px}.overlay{max-width:460px;margin:auto}.food-icon{box-sizing:content-box}.toast{position:fixed;z-index:12;left:50%;bottom:86px;transform:translateX(-50%);padding:10px 18px;border-radius:14px;background:var(--ink);color:var(--bg);font:14px sans-serif;pointer-events:none;max-width:90vw;white-space:nowrap}body.modal{overflow:hidden}.hero-photo{box-sizing:content-box}@media(min-width:650px){.hero{min-height:255px}.hero-photo{width:232px;height:232px}.hero-title{font-size:43px}}
+*{box-sizing:border-box}body{margin:0;background:var(--preview-bg,#eae7dc)}button{cursor:pointer}button:disabled{cursor:default}button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.preview{max-width:460px;margin:0 auto;min-height:100dvh;box-shadow:0 0 65px #0002}.nav,.dialog{max-width:460px}.overlay{max-width:460px;margin:auto}.toast{position:fixed;z-index:12;left:50%;bottom:86px;transform:translateX(-50%);padding:10px 18px;border-radius:14px;background:var(--ink);color:var(--bg);font:14px sans-serif;pointer-events:none;max-width:90vw;white-space:nowrap}body.modal{overflow:hidden}.hero-photo{box-sizing:content-box}@media(min-width:650px){.hero{min-height:255px}.hero-photo{width:232px;height:232px}.hero-title{font-size:43px}}
 </style></head><body><main class="preview" id="app"></main><div class="toast" role="status" id="toast" hidden></div><script>
 const modules={};/*MODULES*/
 const images=/*ASSETS*/;
@@ -15,7 +15,9 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function template(data){with(data){return /*TEMPLATE*/}}
 const storeKey='yk-easy-choose.preview.v1';
 const webPreview=location.protocol==='http:'||location.protocol==='https:';
-const catalogPath=/^\/prod(?:\/|$)/.test(location.pathname)?'/prod/api/v1/catalog/':'/api/v1/catalog/';
+const productionBuild=/*PRODUCTION_BUILD*/false;
+const productionRoute=/^\/prod(?:\/|$)/.test(location.pathname);
+const catalogPath=productionRoute?'/prod/api/v1/catalog/':'/api/v1/catalog/';
 const catalogEndpoint=webPreview?new URL(catalogPath,location.href).href:'';
 const catalogKey='yk-easy-choose.preview.catalog.v1:'+catalogEndpoint;
 // 本地在线预览只代理目录，同源 HTTPS 配图由浏览器直接读取。
@@ -29,7 +31,7 @@ const mealPages={
 };
 const resultActions={confirmRecommend:'recommend',openRandomResult:'random',openDishResult:'dish',openSavedResult:'saved'};
 let restored;try{restored=JSON.parse(localStorage.getItem(storeKey))}catch{}
-const model=new modules['./model'].Model(restored);
+const model=new modules['./model'].Model(restored, undefined, { demoDelivery: !productionBuild && !productionRoute });
 if(embeddedCatalog)model.setCatalog(embeddedCatalog,'fallback');
 let hasRemoteCatalog=false;
 if(webPreview){
@@ -41,7 +43,7 @@ if(webPreview){
 const media=matchMedia('(prefers-color-scheme: dark)');
 const app=document.getElementById('app'),toast=document.getElementById('toast');
 let timer,opener,swipe,ignoreEdgeClick,tasteScroll=0,resultTrigger,detailParent,mealPageParent;
-let libraryPosition,libraryRequest;
+let libraryPosition,activityPosition,libraryRequest;
 function hideToast(){clearTimeout(timer);toast.hidden=true}
 function flash(text){if(!text)return;hideToast();toast.textContent=text;toast.hidden=false;timer=setTimeout(hideToast,1700)}
 // 首页和结果页都保留当前照片节点，连续滑动可从尚未结束的位置继续过渡。
@@ -74,6 +76,8 @@ function updateDeck(markup,selector) {
 function render(keepDeck=''){
   const libraryScroll=app.querySelector('.library-scroll');
   if(libraryScroll)libraryPosition={revision:app.dataset.libraryRevision,top:libraryScroll.scrollTop};
+  const activityScroll=app.querySelector('.activity-scroll');
+  if(activityScroll)activityPosition={list:app.dataset.activityList,top:activityScroll.scrollTop};
   const active=document.activeElement;
   const inputSelector=['.search','.custom-restriction-input'].find(selector=>active?.matches(selector));
   const pickerValue=active?.matches('.preview-picker')?active.dataset.value:undefined;
@@ -96,6 +100,9 @@ function render(keepDeck=''){
   app.dataset.libraryRevision=data.libraryRevision;
   const renderedLibrary=app.querySelector('.library-scroll');
   if(renderedLibrary&&libraryPosition?.revision===app.dataset.libraryRevision)renderedLibrary.scrollTop=libraryPosition.top;
+  app.dataset.activityList=data.activityList;
+  const renderedActivity=app.querySelector('.activity-scroll');
+  if(renderedActivity&&activityPosition?.list===data.activityList)renderedActivity.scrollTop=activityPosition.top;
   const dlg=app.querySelector('.dialog');document.body.classList.toggle('modal',!!dlg);
   if(dlg){dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');dlg.setAttribute('aria-label',dlg.querySelector('.sheet-title').textContent);app.querySelector('.shell').inert=true;dlg.querySelector('.sheet-scroll').scrollTop=before===dlg.dataset.sheet?scroll:0}
   const buttons=[...app.querySelectorAll('button')];
@@ -109,7 +116,10 @@ function render(keepDeck=''){
   else if(dlg&&before!==dlg.dataset.sheet){if(!before)opener=[focusKey,focusValue];dlg.querySelector('.dismiss').focus({preventScroll:true})}
   else if(before&&!dlg&&opener){buttons.find(b=>b.dataset.action===opener[0]&&b.dataset.value===opener[1])?.focus({preventScroll:true})}
   else if(focusKey){
-    const matching=buttons.find(b=>b.dataset.action===focusKey&&b.dataset.value===focusValue);
+    const matching=active.matches('.row-blacklist-button')
+      ? buttons.find(button=>button.matches('.row-blacklist-button')&&button.dataset.value===focusValue&&
+        button.dataset.entry===active.dataset.entry)||renderedLibrary
+      : buttons.find(button=>button.dataset.action===focusKey&&button.dataset.value===focusValue);
     const next=matching|| (focusKey==='prepCheck'?(app.querySelector('.prep-check:not([disabled])')||app.querySelector('.prep-filter'))
       :focusKey==='removeCustomRestriction'?app.querySelector('.custom-restriction-input'):null);
     next?.focus({preventScroll:true});
@@ -191,6 +201,14 @@ function showRoute(){
  const state=history.state||{};
  const currentMealPage=model.recipeOpen?mealPages.recipe:model.deliveryOpen?mealPages.delivery:null;
  const nextMealPage=mealPageFromRoute();
+ if(nextMealPage===mealPages.delivery&&!model.deliveryAvailable){
+   const url=new URL(location.href);
+   url.hash='';
+   history.replaceState(null,'',url);
+   if(model.resultMode||model.detailOpen||model.recipeOpen)showRoute();else render();
+   flash(model.copy.statusDeliveryUnavailable);
+   return;
+ }
  if(nextMealPage){
    const id=routeId(nextMealPage.hash);
    if(currentMealPage===nextMealPage&&model[nextMealPage.id]===id)return;
@@ -260,6 +278,8 @@ function backFromChild(delta=1){
  showRoute();
 }
 function act(action,value){
+ const unavailable=model.deliveryUnavailableMessage(action);
+ if(unavailable){flash(unavailable);return;}
  const mealPage=action==='recipe'?mealPages.recipe:['delivery','nearby'].includes(action)?mealPages.delivery:null;
  if(mealPage){
    if(model.recipeOpen||model.deliveryOpen)return;
@@ -338,16 +358,20 @@ app.addEventListener('error',e=>{
 },true);
 function appendLibrary(batch,foods){
   if(!model.appendLibraryBatch(batch,foods))return;
-  const list=app.querySelector('.library-scroll .food-list');
-  const more=app.querySelector('.library-more');
+  const data=model.view(media.matches);
+  appendListRows('.library-scroll','library','.library-more',data,data.libraryMore);
+}
+function appendListRows(scrollSelector,key,moreSelector,data,hasMore){
+  const listSelector=scrollSelector+' .food-list';
+  const list=app.querySelector(listSelector);
+  const more=app.querySelector(moreSelector);
   if(!list||!more)return;
   const shown=list.childElementCount;
-  const data=model.view(media.matches);
   // 只追加新行，让旧图片节点、键盘焦点和滚动位置保留。
   const next=document.createElement('template');
-  next.innerHTML=template({...data,libraryLoading:false,library:data.library.slice(shown)});
-  list.append(...next.content.querySelector('.library-results .food-list').children);
-  if(!data.libraryMore)more.remove();
+  next.innerHTML=template({...data,libraryLoading:false,[key]:data[key].slice(shown)});
+  list.append(...next.content.querySelector(listSelector).children);
+  if(!hasMore)more.remove();
 }
 function showLibraryLoading(loading){
   const more=app.querySelector('.library-more');
@@ -376,7 +400,14 @@ async function requestLibraryPage(batch,url){
 }
 app.addEventListener('scroll',event=>{
   const scroll=event.target;
-  if(!scroll.matches('.library-scroll')||libraryRequest||model.sheet||scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight>120)return;
+  if(!scroll.matches('.list-scroll')||model.sheet||scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight>120)return;
+  if(scroll.matches('.activity-scroll')){
+    if(!scroll.querySelector('.activity-more')||!model.loadMoreActivity())return;
+    const data=model.view(media.matches);
+    appendListRows('.activity-scroll',data.activityList,'.activity-more',data,data.activityMore);
+    return;
+  }
+  if(libraryRequest)return;
   const batch=model.nextLibraryBatch();
   if(!batch)return;
   const url=libraryPageUrl(catalogEndpoint,batch.version,batch.positions);

@@ -40,18 +40,22 @@ test('菜品库切换大卡片保留查询、忌口和菜品，布局偏好可�
   const model = new Model({ excluded: ['蒜'] })
   model.action('nav', '1')
   model.query = '番茄'
+  model.action('libType', '饭类')
+  model.action('libCuisine', '家常菜')
   const library = model.view().library.map(food => food.id)
   assert(library.length > 0)
+  assert.equal(model.view().libraryFilterCount, 2)
   assert.equal(model.view().libraryLayout, 'list')
-  model.action('libraryLayout', 'cards')
+  model.action('libraryToggleLayout')
   model.action('libraryLayout', 'invalid')
   assert.equal(model.view().libraryLayout, 'cards')
   assert.equal(model.view().query, '番茄')
+  assert.equal(model.view().libraryFilterCount, 2)
   assert.deepEqual(model.view().library.map(food => food.id), library)
   assert.deepEqual(model.state.excluded, ['蒜'])
   assert.equal(new Model(JSON.parse(JSON.stringify(model.state))).view().libraryLayout, 'cards')
   assert.equal(new Model({ libraryLayout: 'invalid' }).view().libraryLayout, 'list')
-  model.action('libraryLayout', 'list')
+  model.action('libraryToggleLayout')
   assert.equal(model.view().libraryLayout, 'list')
 })
 
@@ -347,7 +351,7 @@ test('旧版单选类型迁移后保留，已移除的时段与菜系不再暗�
 })
 
 test('确认吃法只写一次历史，修改这一顿更新原记录', () => {
-  const model = new Model({ flavors: ['辣', '酸'] })
+  const model = new Model({ flavors: ['辣', '酸'] }, undefined, { demoDelivery: true })
   model.openRandomResult('面或粉')
   model.action('save', '酸辣粉')
   model.action('recipe', '酸辣粉')
@@ -386,7 +390,7 @@ test('换一道有菜谱的菜沿用本次口味、类型和全局忌口', () =>
 })
 
 test('菜库和清单沿用同一个结果页，忌口冲突时不能确认', () => {
-  const model = new Model({ saved: ['番茄蛋花汤', '酸辣粉'], excluded: ['花生'] })
+  const model = new Model({ saved: ['番茄蛋花汤', '酸辣粉'], excluded: ['花生'] }, undefined, { demoDelivery: true })
   model.action('nav', '1')
   model.openResult('dish', '番茄蛋花汤')
   model.action('nearby', '番茄蛋花汤')
@@ -435,7 +439,7 @@ test('没有相应完整菜谱时，随机抽仍按多选口味和忌口从菜�
 })
 
 test('点菜名后两个入口均使用当前菜，换平台更新门店', () => {
-  const model = new Model()
+  const model = new Model(undefined, undefined, { demoDelivery: true })
   model.action('recommendTaste', '辣')
   model.action('confirmRecommend')
   model.action('recommendSelect', '回锅肉')
@@ -464,7 +468,7 @@ test('点菜名后两个入口均使用当前菜，换平台更新门店', () =>
 })
 
 test('从菜品详情打开外卖，可在同页查看附近并返回该菜详情', () => {
-  const model = new Model()
+  const model = new Model(undefined, undefined, { demoDelivery: true })
   model.action('nav', '1')
   model.action('detail', '番茄鸡蛋盖饭')
   model.action('delivery', '番茄鸡蛋盖饭')

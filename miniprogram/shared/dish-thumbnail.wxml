@@ -1,0 +1,6 @@
+<button class="library-thumbnail-button" bindtap="handle" data-action="previewLibraryPhoto" data-value="{{item.id}}"
+  disabled="{{item.image === item.icon}}" aria-label="{{copy.libraryPreviewPhoto}}：{{item.name}}">
+  <image class="library-thumbnail {{item.image === item.icon ? 'library-thumbnail-fallback' : ''}}" src="{{item.image}}" mode="aspectFill" lazy-load="true" alt=""
+    binderror="libraryImageError" data-list="{{tab === 1 ? 'library' : activityList}}" data-index="{{index}}"
+    data-id="{{item.id}}" data-source="{{item.image}}" data-fallback="{{item.icon}}" />
+</button>

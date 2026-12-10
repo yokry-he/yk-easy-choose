@@ -34,18 +34,21 @@ function catalog(version = '1') {
   })
 }
 
-test('开发版和体验版访问普通目录，只有正式版访问生产目录', () => {
+test('微信版本决定目录，生产构建和正式版关闭模拟外卖', () => {
   const source = readFileSync(resolve(__dirname, '../miniprogram/runtime-config.js'), 'utf8')
-  for (const [envVersion, expected] of [
-    ['develop', 'https://yokry.com/api/v1/catalog/'],
-    ['trial', 'https://yokry.com/api/v1/catalog/'],
-    ['release', 'https://yokry.com/prod/api/v1/catalog/'],
-    [undefined, '']
-  ]) {
-    const module = { exports: {} }
-    const wx = { getAccountInfoSync: () => ({ miniProgram: { envVersion } }) }
-    runInNewContext(source, { module, wx })
-    assert.equal(module.exports.catalogUrl, expected, envVersion)
+  for (const productionBuild of [false, true]) {
+    for (const [envVersion, expectedUrl, preview] of [
+      ['develop', 'https://yokry.com/api/v1/catalog/', true],
+      ['trial', 'https://yokry.com/api/v1/catalog/', true],
+      ['release', 'https://yokry.com/prod/api/v1/catalog/', false],
+      [undefined, '', false]
+    ]) {
+      const module = { exports: {} }
+      const wx = { getAccountInfoSync: () => ({ miniProgram: { envVersion } }) }
+      runInNewContext(source.replace(/const productionBuild = (false|true)/, 'const productionBuild = ' + productionBuild), { module, wx })
+      assert.equal(module.exports.catalogUrl, expectedUrl, envVersion)
+      assert.equal(module.exports.demoDelivery, !productionBuild && preview, envVersion)
+    }
   }
 })
 
@@ -57,6 +60,35 @@ test('发布快照沿用种子字段，接受随包图片和同源 HTTPS 图片'
   assert.deepEqual(parse(foodOnly).recipes, [])
   foodOnly.uiConfig = {}
   assert.deepEqual(parse(foodOnly).uiConfig, {})
+})
+
+test('原始三道菜仅在目录仍引用旧配图时改用新的随包封面', () => {
+  const data = catalog()
+  const replaced = [
+    ['酸辣粉', 'suanlafen.jpg', 'suanlafen-cover.jpg'],
+    ['麻婆豆腐', 'mapo-tofu.jpg', 'mapo-tofu-cover.jpg'],
+    ['回锅肉', 'twice-cooked-pork.jpg', 'twice-cooked-pork-cover.jpg']
+  ]
+  for (const prefix of ['/assets/', 'https://catalog.example.test/static/assets/',
+    'https://catalog.example.test/prod/static/assets/']) {
+    for (const [id, oldFile, newFile] of replaced) {
+      const image = prefix + oldFile
+      const food = { ...sampleFood, id, image }
+      const recipe = { ...sampleRecipe, id, image, photoCredit: '旧图', photoSource: 'https://example.test/old', photoLicense: '旧许可' }
+      const parsed = parse({ ...data, foods: [food], recipes: [recipe] })
+      assert.equal(parsed.foods[0].image, '/assets/' + newFile)
+      assert.equal(parsed.recipes[0].image, parsed.foods[0].image)
+      assert.match(parsed.recipes[0].photoCredit, /AI 生成/)
+      assert.equal(parsed.recipes[0].photoSource, '')
+      assert.equal(parsed.recipes[0].photoLicense, '')
+      const page = parseLibraryPage({ schemaVersion: 1, version: data.version, foods: [food] }, endpoint, data.version, [id])
+      assert.equal(page[0].image, parsed.foods[0].image)
+      const custom = 'https://catalog.example.test/media/dish/' + oldFile
+      const updated = parse({ ...data, foods: [{ ...food, image: custom }], recipes: [{ ...recipe, image: custom }] })
+      assert.equal(updated.foods[0].image, custom)
+      assert.equal(updated.recipes[0].photoCredit, '旧图')
+    }
+  }
 })
 
 test('旧目录中的历史默认品牌和版本升级到首发文案，自定义文案仍然生效', () => {
@@ -126,7 +158,7 @@ test('线上新菜从同一目录进入推荐和菜库，仍应用全局忌口',
 })
 
 test('线上菜的菜名用于显示，稳定 ID 仍用于路由和选餐', () => {
-  const model = new Model()
+  const model = new Model(undefined, undefined, { demoDelivery: true })
   const data = catalog()
   const name = data.foods[0].name
   data.recipes[0].shops.meituan = [{ name: '线上平台示例', price: 18, minutes: 25 }]
@@ -200,7 +232,7 @@ test('直达菜谱先显示随包配方，收到目录后刷新正文并保留�
 })
 
 test('在线外卖及附近视图只使用发布的数据，缺少门店时无示例补填', () => {
-  const model = new Model()
+  const model = new Model(undefined, undefined, { demoDelivery: true })
   const update = catalog('published-shops')
   const food = { ...sampleFood, nearbyShops: [{ name: '发布的附近示例', distance: '500 米' }] }
   update.foods.push(food)
@@ -261,8 +293,8 @@ test('下架后历史索引和名称保留，无法再从历史、清单或推�
   assert(!restarted.view().recommendCards.some(card => card.id === onlineId))
 })
 
-function nativePage(storage, catalogUrl = endpoint) {
-  const app = {}, requests = [], data = {}, navigations = [], clipboard = [], navigationTitles = []
+function nativePage(storage, catalogUrl = endpoint, { route = 'main', options = {}, demoDelivery = true } = {}) {
+  const app = {}, requests = [], data = {}, navigations = [], clipboard = [], navigationTitles = [], toasts = []
   const timers = new Map()
   let nextTimer = 0
   const controller = { exports: {} }
@@ -274,6 +306,7 @@ function nativePage(storage, catalogUrl = endpoint) {
     request: options => requests.push(options),
     setClipboardData: ({ data }) => clipboard.push(data),
     hideToast() {},
+    showToast: ({ title }) => toasts.push(title),
     navigateTo: ({ url, complete }) => { navigations.push(url); complete() },
     pageScrollTo() {},
     setNavigationBarTitle: ({ title }) => navigationTitles.push(title),
@@ -288,7 +321,7 @@ function nativePage(storage, catalogUrl = endpoint) {
         const module = { exports: {} }
         runInNewContext(readFileSync(resolve(__dirname, '../miniprogram/native-catalog.js'), 'utf8'), {
           ...pageContext, module,
-          require: source => source === './runtime-config' ? { catalogUrl }
+          require: source => source === './runtime-config' ? { catalogUrl, demoDelivery }
             : source.startsWith('./core/') ? require(join(compiled, source.split('/').pop() + '.js'))
               : require('../miniprogram/' + source)
         })
@@ -300,18 +333,19 @@ function nativePage(storage, catalogUrl = endpoint) {
     }
   }
   runInNewContext(readFileSync(resolve(__dirname, '../miniprogram/pages/main/controller.js'), 'utf8'), pageContext)
-  const page = controller.exports.createPage()
+  const page = controller.exports.createPage(route)
   page.data = data
   page.setData = next => {
     for (const [key, value] of Object.entries(next)) {
-      const row = /^library\[(\d+)\]$/.exec(key)
-      if (row) data.library[Number(row[1])] = value
-      else data[key] = value
+      const row = /^(library|saved|history|blacklist)\[(\d+)\](\.image)?$/.exec(key)
+      if (!row) data[key] = value
+      else if (row[3]) data[row[1]][Number(row[2])].image = value
+      else data[row[1]][Number(row[2])] = value
     }
   }
-  page.onLoad()
+  page.onLoad(options)
   page.onShow()
-  return { page, requests, data, navigations, timers, clipboard, navigationTitles }
+  return { page, requests, data, navigations, timers, clipboard, navigationTitles, toasts }
 }
 
 test('微信原生栏标题随四个主栏目切换', () => {
@@ -320,6 +354,32 @@ test('微信原生栏标题随四个主栏目切换', () => {
     page.handle({ currentTarget: { dataset: { action: 'nav', value } } })
   }
   assert.deepEqual(navigationTitles, ['首页', '菜品库', '历史和清单', '我的', '首页'])
+})
+
+test('生产端外卖和附近入口只提示暂未开放', () => {
+  const { page, data, navigations, toasts } = nativePage(new Map(), endpoint, {
+    route: 'result', options: { mode: 'dish', value: encodeURIComponent('番茄鸡蛋盖饭') }, demoDelivery: false
+  })
+  const current = data.resultDish.id
+  for (const action of ['delivery', 'nearby']) {
+    page.handle({ currentTarget: { dataset: { action, value: current } } })
+  }
+  assert.deepEqual(toasts, ['外卖与附近商家暂未开放', '外卖与附近商家暂未开放'])
+  assert.deepEqual(navigations, [])
+  assert.equal(data.resultDish.id, current)
+  assert.equal(data.deliveryOpen, false)
+  assert.equal(page.model.state.history.length, 0)
+})
+
+test('旧外卖分享路径显示未开放页面，不能加载示例门店或确认选餐', () => {
+  const { page, data } = nativePage(new Map(), endpoint, {
+    route: 'delivery', options: { id: encodeURIComponent('麻婆豆腐'), view: 'nearby' }, demoDelivery: false
+  })
+  assert.equal(data.deliveryOpen, true)
+  assert.equal(data.deliveryAvailable, false)
+  assert.equal(page.model.deliveryOpen, false)
+  assert.equal(data.deliveryDish, null)
+  assert.equal(data.canConfirmMeal, false)
 })
 
 test('原生关于页在读取旧版线上文案后仍显示作者信息并能复制邮箱', () => {
@@ -387,8 +447,8 @@ test('原生在菜品库触底才追加菜品，配图失败时回退本地图�
   page.loadMoreLibrary()
   assert.equal(data.library.length, 36)
   tap('close', '')
-  page.libraryImageError({ currentTarget: { dataset: { index: 0, id: first.id } } })
-  assert.equal(data['library[0].image'], first.icon)
+  page.libraryImageError({ currentTarget: { dataset: { list: 'library', index: 0, id: first.id, source: first.image } } })
+  assert.equal(data.library[0].image, first.icon)
   page.loadMoreLibrary()
   assert.equal(data.library.length, data.libraryCount)
   assert.equal(data.libraryMore, false)
@@ -396,11 +456,42 @@ test('原生在菜品库触底才追加菜品，配图失败时回退本地图�
   assert.equal(data.library.length, data.libraryCount)
 })
 
+test('历史和清单的三个列表共用菜图预览与回退，并从本机分批追加', () => {
+  const { page, data, requests, navigations } = nativePage(new Map())
+  const ids = foods.map(food => food.id)
+  const time = Date.now()
+  page.model.state.saved = ids
+  page.model.state.history = ids.map((id, index) => ({ id, key: `meal-${index}`, time }))
+  page.model.state.blacklist = ids.map(id => ({ id, name: id }))
+  const tap = (action, value) => page.handle({ currentTarget: { dataset: { action, value } } })
+  tap('nav', '2')
+  for (const [section, list] of [['清单', 'saved'], ['历史', 'history'], ['黑名单', 'blacklist']]) {
+    tap('section', section)
+    assert.equal(data.activityList, list)
+    assert.equal(data.activityCounts[list], ids.length)
+    assert.equal(data[list].length, 36)
+    const first = data[list][0]
+    tap('previewLibraryPhoto', first.id)
+    assert.equal(data.libraryPhoto.image, first.image)
+    tap('close', '')
+    page.libraryImageError({ currentTarget: { dataset: { list, index: 0, id: first.id, source: first.image } } })
+    assert.equal(data[list][0].image, first.icon)
+    const requestCount = requests.length
+    page.loadMoreActivity()
+    assert.equal(data[list][36].id, ids[36])
+    assert.equal(data[list][0].image, first.icon)
+    assert.equal(data.activityMore, false)
+    assert.equal(requests.length, requestCount)
+  }
+  assert.deepEqual(navigations, [])
+})
+
 test('原生菜品库上滑按发布位置请求一批，合并成功响应并能从缓存继续', () => {
   const version = 'a'.repeat(64)
   const onlineFoods = [...foods, ...foods.map(food => ({ ...food, id: '扩充-' + food.id }))]
   const { page, requests, data } = nativePage(new Map())
-  requests[0].success({ statusCode: 200, data: { schemaVersion: 1, version, foods: onlineFoods, recipes, uiConfig: {} } })
+  requests[0].success({ statusCode: 200, header: { 'X-Catalog-Pagination': '1' },
+    data: { schemaVersion: 1, version, foods: onlineFoods, recipes, uiConfig: {} } })
   page.handle({ currentTarget: { dataset: { action: 'nav', value: '1' } } })
   const firstRow = data.library[0]
   page.loadMoreLibrary()
@@ -430,6 +521,27 @@ test('原生菜品库上滑按发布位置请求一批，合并成功响应并�
   requests[3].fail()
   assert.equal(data.library.length, 72)
   assert.equal(data.libraryLoading, false)
+})
+
+test('旧后台或暂缺分页路由时从完整目录继续加载，不重复请求 404', () => {
+  const version = 'a'.repeat(64)
+  const onlineFoods = [...foods, ...foods.map(food => ({ ...food, id: '扩充-' + food.id }))]
+  for (const header of [{}, { 'x-catalog-pagination': '1' }]) {
+    const { page, requests, data } = nativePage(new Map())
+    requests[0].success({ statusCode: 200, header,
+      data: { schemaVersion: 1, version, foods: onlineFoods, recipes, uiConfig: {} } })
+    page.handle({ currentTarget: { dataset: { action: 'nav', value: '1' } } })
+    page.loadMoreLibrary()
+    const expectedRequests = Object.keys(header).length ? 2 : 1
+    assert.equal(requests.length, expectedRequests)
+    if (expectedRequests === 2) requests[1].success({ statusCode: 404, data: '<html>Not Found</html>' })
+    assert.equal(data.library.length, 72)
+    assert.equal(data.libraryLoading, false)
+    page.loadMoreLibrary()
+    assert.equal(data.library.length, 108)
+    assert.equal(data.libraryMore, true)
+    assert.equal(requests.length, expectedRequests)
+  }
 })
 
 test('分页只接受当前发布版本、预期菜品顺序和受信图片地址', () => {

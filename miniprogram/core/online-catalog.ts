@@ -1,5 +1,5 @@
 import { extraTypes, types, type Food } from './catalog'
-import { platforms, type Recipe } from './recipes'
+import { platforms, recipes as starterRecipes, type Recipe } from './recipes'
 
 type JsonObject = Record<string, unknown>
 
@@ -32,6 +32,31 @@ export function catalogHttpsOrigin(url: unknown) {
 function isImage(value: unknown, origin: string | undefined) {
   return typeof value === 'string' && (/^\/assets\/[a-z0-9_-]+\.(?:png|jpe?g)$/i.test(value) ||
     (origin !== undefined && catalogHttpsOrigin(value) === origin))
+}
+
+const legacyStarterPhotos = new Map([
+  ['酸辣粉', 'suanlafen.jpg'],
+  ['麻婆豆腐', 'mapo-tofu.jpg'],
+  ['回锅肉', 'twice-cooked-pork.jpg']
+])
+
+function replacementStarterPhoto({ id, image }: { id: string; image: string }) {
+  const oldFile = legacyStarterPhotos.get(id)
+  if (!oldFile) return undefined
+  // 仅替换首发快照和缓存中的旧图，后台上传或发布的新图按原地址显示。
+  const path = image.replace(/^https:\/\/[^/]+/i, '')
+  if (![`/assets/${oldFile}`, `/static/assets/${oldFile}`, `/prod/static/assets/${oldFile}`].includes(path)) {
+    return undefined
+  }
+  return starterRecipes.find(recipe => recipe.id === id)
+}
+
+function normalizeFood(food: Food): Food {
+  const replacement = replacementStarterPhoto(food)
+  // 在线记录缺少子类时按未设置处理，只有随包目录使用旧的本地分类映射。
+  return replacement || food.subtypes === undefined
+    ? { ...food, image: replacement?.image ?? food.image, subtypes: food.subtypes ?? [] }
+    : food
 }
 
 function isFood(value: unknown, origin: string | undefined): value is Food {
@@ -102,9 +127,13 @@ export function parseOnlineCatalog(value: unknown, endpoint: string): OnlineCata
   const ids = new Set(foods.map(food => food.id))
   if (ids.size !== foods.length || new Set(recipes.map(recipe => recipe.id)).size !== recipes.length ||
       recipes.some(recipe => !ids.has(recipe.id))) return undefined
-  // 缺少子类的在线记录按未设置处理，只有随包目录使用旧的本地分类映射。
-  return { schemaVersion: 1, version: value.version,
-    foods: foods.map(food => food.subtypes === undefined ? { ...food, subtypes: [] } : food), recipes, uiConfig }
+  return { schemaVersion: 1, version: value.version, foods: foods.map(normalizeFood),
+    recipes: recipes.map(recipe => {
+      const replacement = replacementStarterPhoto(recipe)
+      if (!replacement) return recipe
+      const { image, photoCredit, photoSource, photoLicense } = replacement
+      return { ...recipe, image, photoCredit, photoSource, photoLicense }
+    }), uiConfig }
 }
 
 export function libraryPageUrl(endpoint: string, version: string, positions: number[]) {
@@ -118,5 +147,5 @@ export function parseLibraryPage(value: unknown, endpoint: string, version: stri
       value.foods.length !== ids.length) return undefined
   const origin = catalogHttpsOrigin(endpoint)
   if (!value.foods.every((food, index) => isFood(food, origin) && food.id === ids[index])) return undefined
-  return value.foods.map(food => food.subtypes === undefined ? { ...food, subtypes: [] } : food)
+  return value.foods.map(normalizeFood)
 }

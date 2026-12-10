@@ -67,6 +67,7 @@ def catalog(request):
                                 json_dumps_params={'ensure_ascii': False})
     response['ETag'] = tag
     response['Cache-Control'] = 'public, max-age=20, must-revalidate'
+    response['X-Catalog-Pagination'] = '1'
     return response
 
 
