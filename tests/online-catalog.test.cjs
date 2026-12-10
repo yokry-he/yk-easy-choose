@@ -400,7 +400,8 @@ test('原生菜品库上滑按发布位置请求一批，合并成功响应并�
   const version = 'a'.repeat(64)
   const onlineFoods = [...foods, ...foods.map(food => ({ ...food, id: '扩充-' + food.id }))]
   const { page, requests, data } = nativePage(new Map())
-  requests[0].success({ statusCode: 200, data: { schemaVersion: 1, version, foods: onlineFoods, recipes, uiConfig: {} } })
+  requests[0].success({ statusCode: 200, header: { 'X-Catalog-Pagination': '1' },
+    data: { schemaVersion: 1, version, foods: onlineFoods, recipes, uiConfig: {} } })
   page.handle({ currentTarget: { dataset: { action: 'nav', value: '1' } } })
   const firstRow = data.library[0]
   page.loadMoreLibrary()
@@ -430,6 +431,27 @@ test('原生菜品库上滑按发布位置请求一批，合并成功响应并�
   requests[3].fail()
   assert.equal(data.library.length, 72)
   assert.equal(data.libraryLoading, false)
+})
+
+test('旧后台或暂缺分页路由时从完整目录继续加载，不重复请求 404', () => {
+  const version = 'a'.repeat(64)
+  const onlineFoods = [...foods, ...foods.map(food => ({ ...food, id: '扩充-' + food.id }))]
+  for (const header of [{}, { 'x-catalog-pagination': '1' }]) {
+    const { page, requests, data } = nativePage(new Map())
+    requests[0].success({ statusCode: 200, header,
+      data: { schemaVersion: 1, version, foods: onlineFoods, recipes, uiConfig: {} } })
+    page.handle({ currentTarget: { dataset: { action: 'nav', value: '1' } } })
+    page.loadMoreLibrary()
+    const expectedRequests = Object.keys(header).length ? 2 : 1
+    assert.equal(requests.length, expectedRequests)
+    if (expectedRequests === 2) requests[1].success({ statusCode: 404, data: '<html>Not Found</html>' })
+    assert.equal(data.library.length, 72)
+    assert.equal(data.libraryLoading, false)
+    page.loadMoreLibrary()
+    assert.equal(data.library.length, 108)
+    assert.equal(data.libraryMore, true)
+    assert.equal(requests.length, expectedRequests)
+  }
 })
 
 test('分页只接受当前发布版本、预期菜品顺序和受信图片地址', () => {

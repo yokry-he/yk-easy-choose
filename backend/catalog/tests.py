@@ -74,7 +74,9 @@ class CatalogPublishingTest(TestCase):
             dish = Content.objects.create(kind=Content.Kind.DISH, key=name, title=name, draft=payload, position=37 - position)
             publish(dish.pk, '编辑员')
         draft = self.create_dish()
-        full = self.client.get('/api/v1/catalog/', secure=True, SCRIPT_NAME='/prod').json()
+        snapshot = self.client.get('/api/v1/catalog/', secure=True, SCRIPT_NAME='/prod')
+        self.assertEqual(snapshot.headers.get('X-Catalog-Pagination'), '1')
+        full = snapshot.json()
         url = '/api/v1/catalog/page/'
         first = self.client.get(url, secure=True, SCRIPT_NAME='/prod').json()
         self.assertEqual(first, {'schemaVersion': 1, 'version': full['version'], 'foods': full['foods'][:36],
