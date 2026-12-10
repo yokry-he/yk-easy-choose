@@ -102,16 +102,30 @@ function createPage(page = 'main') {
       })
     },
 
+    loadMoreActivity() {
+      if (page !== 'main' || !this.data?.activityMore || !this.model.loadMoreActivity()) return
+      const next = this.model.view(this.systemDark)
+      const list = next.activityList
+      const updates = { activityMore: next.activityMore }
+      for (let index = this.data[list].length; index < next[list].length; index += 1) {
+        updates[`${list}[${index}]`] = next[list][index]
+      }
+      this.setData(updates)
+    },
+
     libraryImageError(event) {
-      const { index, id } = event.currentTarget.dataset
-      const item = this.data?.library?.[index]
-      // 搜索和筛选会改变索引，迟到的失败事件不能替换另一道菜的图片。
-      if (!item || item.id !== id || item.image === item.icon) return
-      this.setData({ ['library[' + index + '].image']: item.icon })
+      const { list, index, id, source } = event.currentTarget.dataset
+      if (list !== 'library' && list !== this.data?.activityList) return
+      const item = this.data?.[list]?.[index]
+      // 目录刷新、筛选或删除记录后，忽略属于旧行或旧图的失败事件。
+      if (!item || item.id !== id || item.image !== source || item.image === item.icon) return
+      this.setData({ [`${list}[${index}].image`]: item.icon })
     },
 
     renderView() {
       const data = this.model.view(this.systemDark)
+      // 旧的外卖分享路径保留返回入口，并显示未开放提示。
+      if (deliveryPage && !data.deliveryAvailable) data.deliveryOpen = true
       if (!data.libraryPage || this.pendingLibraryPage?.revision !== data.libraryRevision) this.pendingLibraryPage = null
       this.setData({ ...data, libraryLoading: Boolean(this.pendingLibraryPage),
         libraryScrollAnchor: data.libraryRevision % 2 ? 'library-start-b' : 'library-start-a' })
@@ -130,6 +144,11 @@ function createPage(page = 'main') {
 
     handle(event) {
       const { action, value } = event.currentTarget.dataset
+      const unavailable = this.model.deliveryUnavailableMessage(action)
+      if (unavailable) {
+        wx.showToast({ title: unavailable, icon: 'none' })
+        return
+      }
       if (action === 'homeBannerStep') {
         if (!this.swipedCarousel) this.stepHomeBanner(value)
         this.swipedCarousel = false

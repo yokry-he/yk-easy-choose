@@ -129,7 +129,11 @@ def build():
             key = avatar['image']
             file = MP / key.lstrip('/')
             images[key] = 'data:image/jpeg;base64,' + base64.b64encode(file.read_bytes()).decode()
+    production_build = json.loads(subprocess.check_output([
+        'node', '-p', 'JSON.stringify(require(process.argv[1]).productionBuild)', str(MP/'runtime-config.js')
+    ]))
     output = (ROOT/'scripts/preview-shell.html').read_text()
+    output = output.replace('/*PRODUCTION_BUILD*/false', literal(production_build))
     output = output.replace('/*CATALOG*/null', embedded)
     output = output.replace('/*AVATAR_GROUPS*/[]', literal(avatar_groups))
     for key,value in {'CSS':read_stylesheet(PAGE/'index.wxss'),'MODULES':'\n'.join(modules),

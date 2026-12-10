@@ -33,7 +33,7 @@ type State = ReturnType<typeof fresh>
 const navIcons = ['house','book-open','bookmark','user-round']
 const groupIcons = ['soup','wheat','cup-soda','utensils','cooking-pot','sandwich',
   'utensils','cooking-pot','cooking-pot','wheat','cup-soda','utensils','soup']
-const libraryPageSize = 36
+const listPageSize = 36
 const homeBanners = [
   { id: 'duo', src: '/assets/home-banner-duo.jpg', title: 'homeBannerDuo', alt: 'homeBannerDuoAlt' },
   { id: 'feast', src: '/assets/home-banner-feast.jpg', title: 'homeBannerFeast', alt: 'homeBannerFeastAlt' },
@@ -91,7 +91,8 @@ export class Model {
   deliveryOpen = false
   deliveryDishId = ''
   private libraryQuery = ''
-  private libraryLimit = libraryPageSize
+  private libraryLimit = listPageSize
+  private activityLimit = listPageSize
   private libraryRevision = 0
   private libraryPageFoods = new Map<string, Food>()
   libraryLikesOnly = false
@@ -115,7 +116,8 @@ export class Model {
   deliveryPlatform: PlatformId | 'nearby' = platforms[0].id
   demoStore = ''
   typesExpanded = false
-  constructor(stored?:Partial<State> & { group?: string }, uiOverrides?: unknown) {
+  constructor(stored?: Partial<State> & { group?: string }, uiOverrides?: unknown,
+    private readonly features: { demoDelivery?: boolean } = {}) {
     this.ui = resolveUiConfig(uiOverrides)
     if(stored) {
       const clean=fresh()
@@ -158,9 +160,19 @@ export class Model {
   get copy() { return this.ui.text }
   setUiConfig(overrides: unknown) { this.ui = resolveUiConfig(overrides) }
   get catalogVersion() { return this.onlineVersion }
+  get deliveryAvailable() { return this.features.demoDelivery === true }
+  deliveryUnavailableMessage(action: string) {
+    return !this.deliveryAvailable && (action === 'delivery' || action === 'nearby') ? this.copy.statusDeliveryUnavailable : ''
+  }
   get isLibraryPage() { return this.tab === 1 && !this.resultMode && !this.detailOpen && !this.recipeOpen && !this.deliveryOpen }
+  get isActivityPage() { return this.tab === 2 && !this.resultMode && !this.detailOpen && !this.recipeOpen && !this.deliveryOpen }
+  loadMoreActivity() {
+    if (!this.isActivityPage || this.sheet) return false
+    this.activityLimit += listPageSize
+    return true
+  }
   private resetLibraryResults() {
-    this.libraryLimit = libraryPageSize
+    this.libraryLimit = listPageSize
     this.libraryRevision += 1
   }
   setCatalog(catalog: OnlineCatalog, source: 'published' | 'fallback' = 'published') {
@@ -300,7 +312,7 @@ export class Model {
     if (!this.isLibraryPage || this.sheet) return undefined
     const foods = [...this.foods.values()]
     const positionsById = new Map(foods.map((food, index) => [food.id, index]))
-    const ids = this.filterLibrary(foods).slice(this.libraryLimit, this.libraryLimit + libraryPageSize).map(food => food.id)
+    const ids = this.filterLibrary(foods).slice(this.libraryLimit, this.libraryLimit + listPageSize).map(food => food.id)
     if (!ids.length) return undefined
     return { revision: this.libraryRevision, version: this.onlineVersion, offset: this.libraryLimit,
       positions: ids.map(id => positionsById.get(id)!), ids }
@@ -311,7 +323,7 @@ export class Model {
     if (!current || current.revision !== batch.revision || current.offset !== batch.offset ||
       current.ids.length !== batch.ids.length || current.ids.some((id, index) => id !== batch.ids[index])) return false
     for (const food of foods) this.libraryPageFoods.set(food.id, food)
-    this.libraryLimit += libraryPageSize
+    this.libraryLimit += listPageSize
     return true
   }
   private resetCustomRestrictionForm() {
@@ -491,6 +503,7 @@ export class Model {
         if (this.recipeOpen) this.onlyPendingPrep = !this.onlyPendingPrep
         break
       case 'delivery': case 'nearby':
+        if (!this.deliveryAvailable) return this.copy.statusDeliveryUnavailable
         this.deliveryOpen = true
         this.deliveryDishId = v
         this.deliveryPlatform = a === 'nearby' ? 'nearby' : platforms[0].id
@@ -585,25 +598,30 @@ export class Model {
       case 'theme':
         if (isThemeChoice(v)) s.theme = v
         break
-      case 'libraryLayout':
-        if ((v === 'list' || v === 'cards') && s.libraryLayout !== v) {
-          s.libraryLayout = v
+      case 'libraryLayout': case 'libraryToggleLayout': {
+        const layout = a === 'libraryToggleLayout' ? (s.libraryLayout === 'cards' ? 'list' : 'cards') : v
+        if ((layout === 'list' || layout === 'cards') && s.libraryLayout !== layout) {
+          s.libraryLayout = layout
           this.libraryRevision += 1
         }
         break
+      }
       case 'selectProfileAvatar':
         if (profileAvatars.some(avatar => avatar.id === v)) {
           s.profileAvatar = v
           this.sheet = ''
         }
         break
-      case 'section': this.section=v;break
+      case 'section':
+        if (this.section !== v) this.activityLimit = listPageSize
+        this.section = v
+        break
       case 'libType': case 'libCuisine': case 'libFlavor':
         this[a]=this[a]===v?'':v
         this.resetLibraryResults()
         break
       case 'moreLibrary':
-        this.libraryLimit += libraryPageSize
+        this.libraryLimit += listPageSize
         break
       case 'libraryLike':
         if (this.foods.has(v)) s.likedDishes = toggle(s.likedDishes, v)
@@ -614,7 +632,7 @@ export class Model {
         break
       case 'previewLibraryPhoto': {
         const food = this.foods.get(v)
-        if (this.tab !== 1 || !food || this.isBlocked(food)) break
+        if (!food || (!this.isActivityPage && (!this.isLibraryPage || this.isBlocked(food)))) break
         this.libraryPhotoId = v
         this.sheet = 'libraryPhoto'
         break
@@ -777,9 +795,16 @@ export class Model {
     const sheetTitle = libraryPhoto?.name ?? sheetTitles[this.sheet] ?? ''
     const profileAvatar = profileAvatars.find(avatar => avatar.id === s.profileAvatar) ?? profileAvatars[0]
     const childBackLabel = this.detailOpen ? copy.backDetail : this.resultMode ? copy.backResult : copy.backHome
+    const savedFoods = s.saved.flatMap(id => {
+      const food = this.foods.get(id)
+      return food ? [food] : []
+    })
+    const activityList = this.section === '历史' ? 'history' : this.section === '黑名单' ? 'blacklist' : 'saved'
+    const activityCounts = { saved: savedFoods.length, history: s.history.length, blacklist: s.blacklist.length }
+    const missingIcon = icon('book-open')
     return {copy,tab:this.tab,section:this.section,sheet:this.sheet,query:this.query,...appearance,
       ...this.homeBannerView(),
-      sheetTitle, libraryPhoto, canConfirmMeal, editingMeal: this.editingMeal,
+      sheetTitle, libraryPhoto, canConfirmMeal, editingMeal: this.editingMeal, deliveryAvailable: this.deliveryAvailable,
       profileAvatarImage: profileAvatar.image,
       profileAvatarOptions: this.sheet === 'profileAvatar' ? profileAvatars.map(avatar => ({
         id: avatar.id, image: avatar.image, label: copy[avatar.label], on: avatar.id === profileAvatar.id
@@ -846,26 +871,26 @@ export class Model {
       excludedCount:s.excluded.length,poolCount:pool.length,remaining:remain,
       result:result?foodView(result):null,detail:detail?foodView(detail):null,
       notice:this.notice,
-      libFiltered:!!(this.libType||this.libCuisine||this.libFlavor),
+      libraryFilterCount: [this.libType, this.libCuisine, this.libFlavor].filter(Boolean).length,
       library: library.slice(0, this.libraryLimit).map(food => foodView(this.libraryPageFoods.get(food.id) ?? food)), libraryCount: library.length,
       libraryLikesOnly: this.libraryLikesOnly, libraryLayout: s.libraryLayout,
       libraryPage: this.isLibraryPage,
       libraryRevision: this.libraryRevision,
       libraryMore: library.length > this.libraryLimit, total:this.foods.size,sourceSaved:s.source==='saved',
-      blacklist: s.blacklist.map(entry => {
+      activityPage: this.isActivityPage, activityList, activityCounts,
+      activityMore: activityCounts[activityList] > this.activityLimit,
+      blacklist: s.blacklist.slice(0, this.activityLimit).map(entry => {
         const food = this.foods.get(entry.id)
-        return food ? { ...foodView(food), available: true }
-          : { ...entry, available: false, icon: icon('book-open'), tags: copy.detailMissing }
+        return food ? { ...foodView(food), key: entry.id, available: true }
+          : { ...entry, key: entry.id, available: false, image: missingIcon, icon: missingIcon, tags: copy.detailMissing }
       }),
-      saved:s.saved.flatMap(id => {
-        const food = this.foods.get(id)
-        return food ? [foodView(food)] : []
-      }),canDrawSaved:this.pool('saved').length>0,
-      history:s.history.map(e=>{
+      saved: savedFoods.slice(0, this.activityLimit).map(food => ({ ...foodView(food), key: food.id })),
+      canDrawSaved:this.pool('saved').length>0,
+      history:s.history.slice(0, this.activityLimit).map(e=>{
         const date=new Date(e.time), food=this.foods.get(e.id)
         const unavailable = { id: e.id, name: e.name || bundledFoods.get(e.id)?.name || e.id,
-          icon: icon('book-open'), blocked: true, warning: copy.detailMissing }
-        return {...(food ? foodView(food) : unavailable),key:e.key,
+          image: missingIcon, icon: missingIcon, blocked: true, warning: copy.detailMissing }
+        return {...(food ? foodView(food) : unavailable),available:Boolean(food),key:e.key,
         status: e.method ? mealLabels[e.method] : e.accepted ? copy.historyChosen : copy.historyDrawn,
         when:(date.getMonth()+1)+'月'+date.getDate()+'日 '+('0'+date.getHours()).slice(-2)+':'+('0'+date.getMinutes()).slice(-2)}})
     }

@@ -1,5 +1,5 @@
-<view class="screen {{themeClass}} {{libraryPage ? 'library-screen' : ''}}" style="{{themeStyle}}">
-  <view class="shell {{(detailOpen || recipeOpen || deliveryOpen) ? 'dish-page-shell' : (libraryPage ? 'library-shell' : '')}}">
+<view class="screen {{themeClass}} {{(libraryPage || activityPage) ? 'list-screen' : ''}}" style="{{themeStyle}}">
+  <view class="shell {{(detailOpen || recipeOpen || deliveryOpen) ? 'dish-page-shell' : ((libraryPage || activityPage) ? 'list-shell' : '')}} {{libraryPage ? 'library-shell' : ''}}">
     <view class="recipe-page" wx:if="{{recipeOpen}}">
       <view class="dish-page-toolbar recipe-toolbar">
         <button class="secondary recommend-back" bindtap="handle" data-action="backRecipe">
@@ -152,7 +152,7 @@
         <button wx:if="{{canConfirmMeal}}" class="primary delivery-confirm" bindtap="handle" data-action="confirmMeal" data-value="{{deliveryDish.id}}"><text class="action-label">{{copy.confirmDelivery}}</text></button>
       </block>
       <view wx:if="{{!deliveryDish}}" class="empty">
-        <text class="row-title">{{deliveryBlocked ? deliveryWarning : copy.deliveryMissing}}</text>
+        <text class="row-title">{{deliveryAvailable ? (deliveryBlocked ? deliveryWarning : copy.deliveryMissing) : copy.statusDeliveryUnavailable}}</text>
       </view>
     </view>
     <view class="dish-page" wx:if="{{(recipeOpen || deliveryOpen) ? false : detailOpen}}">
@@ -199,11 +199,11 @@
         <view class="dish-page-actions">
           <view class="recommend-actions">
             <button wx:if="{{!resultMode}}" class="primary" bindtap="handle" data-action="openDishResult" data-value="{{detail.id}}" disabled="{{detail.blocked}}"><text class="action-label">{{copy.detailConsider}}</text></button>
-            <button wx:if="{{resultMode}}" class="primary" bindtap="handle" data-action="delivery" data-value="{{detail.id}}" disabled="{{detail.blocked}}"><text class="action-label">{{copy.orderDelivery}}</text></button>
+            <button wx:if="{{resultMode}}" class="primary" bindtap="handle" data-action="delivery" data-value="{{detail.id}}" disabled="{{deliveryAvailable ? detail.blocked : false}}"><text class="action-label">{{copy.orderDelivery}}</text></button>
             <button class="secondary" bindtap="handle" data-action="save" data-value="{{detail.id}}" disabled="{{detail.cannotSave}}"><text class="action-label">{{detail.saveLabel}}</text></button>
           </view>
           <view class="dish-result-tools">
-            <button wx:if="{{!resultMode}}" class="text-btn" bindtap="handle" data-action="delivery" data-value="{{detail.id}}" disabled="{{detail.blocked}}"><text class="action-label">{{copy.orderDelivery}}</text></button>
+            <button wx:if="{{!resultMode}}" class="text-btn" bindtap="handle" data-action="delivery" data-value="{{detail.id}}" disabled="{{deliveryAvailable ? detail.blocked : false}}"><text class="action-label">{{copy.orderDelivery}}</text></button>
             <button class="text-btn" bindtap="handle" data-action="copy" data-value="{{detail.name}}"><text class="action-label">{{copy.copyDish}}</text></button>
             <button class="text-btn" bindtap="handle" data-action="{{detail.blacklisted ? 'blacklistRemove' : 'blacklistAdd'}}"
               data-value="{{detail.id}}" aria-pressed="{{detail.blacklisted}}">
@@ -220,6 +220,7 @@
         <image class="brand-icon" src="/assets/wechat-avatar-144.png" mode="aspectFit" alt="" />
         <text class="brand-label" role="heading" aria-level="1">{{copy.brand}} - {{nav[tab].name}}</text>
       </view>
+      <text wx:if="{{libraryPage}}" class="library-result-count" role="status" aria-hidden="{{!!sheet}}">{{copy.libraryCountPrefix}} {{libraryCount}} {{copy.libraryCountUnit}}</text>
     </view>
     <block wx:if="{{tab === 0}}">
       <view class="home-card-stack">
@@ -243,15 +244,19 @@
               <button class="text-btn random-link" bindtap="handle" data-action="openRandomResult">{{copy.homeRandom}}</button>
             </view>
             <view class="taste-options" role="group" aria-label="{{copy.chooseTaste}}">
-              <button class="chip {{item.on ? 'on' : ''}}" bindtap="handle" data-action="recommendTaste" data-value="{{item.value}}" wx:for="{{recommendTastes}}" wx:key="value" aria-pressed="{{item.on}}">{{item.label}}</button>
+              <button class="chip {{item.on ? 'on' : ''}}" bindtap="handle" data-action="recommendTaste" data-value="{{item.value}}" wx:for="{{recommendTastes}}" wx:key="value" aria-pressed="{{item.on}}"><text class="action-label">{{item.label}}</text></button>
             </view>
             <view class="type-picker">
               <view class="type-picker-header">
                 <text class="heading type-picker-heading">{{copy.foodTypes}}</text>
                 <view class="type-picker-actions">
                   <view class="tabs type-mode" role="group" aria-label="{{copy.chooseTypeMode}}">
-                    <button class="segment {{multiType ? '' : 'selected'}}" bindtap="handle" data-action="setTypeMode" data-value="single" aria-pressed="{{!multiType}}">{{copy.single}}</button>
-                    <button class="segment {{multiType ? 'selected' : ''}}" bindtap="handle" data-action="setTypeMode" data-value="multi" aria-pressed="{{multiType}}">{{copy.multiple}}</button>
+                    <button class="segment" bindtap="handle" data-action="setTypeMode" data-value="single" aria-pressed="{{!multiType}}">
+                      <view class="type-mode-label {{multiType ? '' : 'selected'}}"><text class="action-label">{{copy.single}}</text></view>
+                    </button>
+                    <button class="segment" bindtap="handle" data-action="setTypeMode" data-value="multi" aria-pressed="{{multiType}}">
+                      <view class="type-mode-label {{multiType ? 'selected' : ''}}"><text class="action-label">{{copy.multiple}}</text></view>
+                    </button>
                   </view>
                   <button class="quiet type-reset" bindtap="handle" data-action="selectType" data-value="any" aria-pressed="{{allTypes}}">{{copy.unlimited}}</button>
                 </view>
@@ -266,7 +271,7 @@
                 <view class="category-child-row" wx:for="{{typeSections}}" wx:for-item="category" wx:key="value" role="group" aria-label="{{category.label}}">
                   <text class="category-child-label">{{category.label}}</text>
                   <view class="chips">
-                    <button class="chip {{item.on ? 'on category-on' : ''}}" bindtap="handle" data-action="selectType" data-value="{{item.value}}" wx:for="{{category.items}}" wx:key="value" aria-pressed="{{item.on}}">{{item.label}}</button>
+                    <button class="chip {{item.on ? 'on category-on' : ''}}" bindtap="handle" data-action="selectType" data-value="{{item.value}}" wx:for="{{category.items}}" wx:key="value" aria-pressed="{{item.on}}"><text class="action-label">{{item.label}}</text></button>
                   </view>
                 </view>
               </view>
@@ -349,40 +354,37 @@
       </view>
     </block>
     <block wx:if="{{tab === 1}}">
-      <view class="searchbar">
-        <image class="ico" src="/assets/search-ink.png" />
-        <input class="search" placeholder-class="theme-placeholder" placeholder="{{copy.libraryPlaceholder}}" value="{{query}}" bindinput="search"/>
-      </view>
-      <view class="list-pane library-results">
-        <view class="section-head library-heading">
-          <text class="heading">{{copy.libraryHeading}} · {{libraryCount}}</text>
-          <view class="library-controls">
-            <button class="quiet library-likes-toggle {{libraryLikesOnly ? 'library-like-on' : ''}}" bindtap="handle"
-              data-action="libraryToggleLikes" aria-pressed="{{libraryLikesOnly}}">
-              <text class="action-label">{{copy.libraryLikesOnly}}</text>
-            </button>
-            <button class="quiet" bindtap="handle" data-action="sheet" data-value="libFilters">
-              <text class="action-label">{{copy.libraryFilter}}</text>
-              <image class="ico" src="/assets/sliders-horizontal-ink.png" />
-            </button>
+      <view class="library-results">
+        <view class="library-toolbar">
+          <view class="searchbar">
+            <image class="ico library-search-icon" src="/assets/search-ink.png" alt="" />
+            <input class="search" placeholder-class="theme-placeholder" placeholder="{{copy.libraryPlaceholder}}"
+              aria-label="{{copy.librarySearchLabel}}" value="{{query}}" bindinput="search" />
           </view>
+          <button class="quiet library-tool library-icon-tool {{libraryLikesOnly ? 'library-tool-active' : ''}}"
+            bindtap="handle" data-action="libraryToggleLikes" aria-label="{{copy.libraryLikesOnly}}" aria-pressed="{{libraryLikesOnly}}">
+            <image class="ico library-like-icon" src="{{libraryLikesOnly ? '/assets/heart-filled-ink.png' : '/assets/heart-ink.png'}}" alt="" />
+          </button>
+          <button class="quiet library-tool library-filter-tool {{libraryFilterCount ? 'library-tool-active' : ''}}"
+            bindtap="handle" data-action="sheet" data-value="libFilters" aria-haspopup="dialog"
+            aria-label="{{copy.libraryFilter + (libraryFilterCount ? ' ' + libraryFilterCount : '')}}">
+            <text class="library-filter-label">{{copy.libraryFilter}}</text>
+            <text wx:if="{{libraryFilterCount}}" class="library-filter-count">{{libraryFilterCount}}</text>
+          </button>
+          <button class="quiet library-tool library-icon-tool" bindtap="handle" data-action="libraryToggleLayout"
+            aria-label="{{copy.libraryLayout + '：' + (libraryLayout === 'list' ? copy.libraryLayoutList : copy.libraryLayoutCards) + '，' + copy.librarySwitchLayout}}">
+            <view class="library-view-icon {{libraryLayout === 'list' ? 'library-view-list' : 'library-view-cards'}}" aria-hidden="true">
+              <view class="library-view-mark"></view><view class="library-view-mark"></view><view class="library-view-mark"></view>
+              <view wx:if="{{libraryLayout === 'cards'}}" class="library-view-mark"></view>
+            </view>
+          </button>
         </view>
-        <view class="tabs library-layout" role="group" aria-label="{{copy.libraryLayout}}">
-          <button class="segment {{libraryLayout === 'list' ? 'selected' : ''}}" bindtap="handle" data-action="libraryLayout" data-value="list"
-            aria-pressed="{{libraryLayout === 'list'}}"><text class="action-label">{{copy.libraryLayoutList}}</text></button>
-          <button class="segment {{libraryLayout === 'cards' ? 'selected' : ''}}" bindtap="handle" data-action="libraryLayout" data-value="cards"
-            aria-pressed="{{libraryLayout === 'cards'}}"><text class="action-label">{{copy.libraryLayoutCards}}</text></button>
-        </view>
-        <scroll-view class="library-scroll" scroll-y="true" lower-threshold="120" bindscrolltolower="loadMoreLibrary"
+        <scroll-view class="list-scroll library-scroll" scroll-y="true" lower-threshold="120" bindscrolltolower="loadMoreLibrary"
           scroll-into-view="{{libraryScrollAnchor}}" role="region" aria-label="{{copy.libraryHeading}}" tabindex="0">
           <view id="library-start-a"></view><view id="library-start-b"></view>
           <view class="food-list {{libraryLayout === 'cards' ? 'library-cards' : ''}}" wx:if="{{library.length}}">
-            <view class="food-row {{libraryLayout === 'cards' ? 'library-card' : ''}}" wx:for="{{library}}" wx:key="id">
-              <button class="library-thumbnail-button" bindtap="handle" data-action="previewLibraryPhoto" data-value="{{item.id}}"
-                disabled="{{item.image === item.icon}}" aria-label="{{copy.libraryPreviewPhoto}}：{{item.name}}">
-                <image class="library-thumbnail {{item.image === item.icon ? 'library-thumbnail-fallback' : ''}}" src="{{item.image}}" mode="aspectFill" lazy-load="true" alt=""
-                  binderror="libraryImageError" data-index="{{index}}" data-id="{{item.id}}" data-fallback="{{item.icon}}" />
-              </button>
+            <view class="food-row {{libraryLayout === 'cards' ? 'library-card' : 'food-row-with-actions'}}" wx:for="{{library}}" wx:key="id">
+              <include src="/shared/dish-thumbnail.wxml" />
               <button class="row-main" bindtap="handle" data-action="detail" data-value="{{item.id}}">
                 <view class="row-copy">
                   <text class="row-title">{{item.name}}</text>
@@ -391,13 +393,19 @@
                   <text wx:if="{{item.blocked}}" class="warn">{{item.warning}}</text>
                 </view>
               </button>
-              <button class="quiet library-like-button {{item.liked ? 'library-like-on' : ''}}" bindtap="handle" data-action="libraryLike"
-                data-value="{{item.id}}" aria-label="{{(item.liked ? copy.libraryLikeRemove : copy.libraryLikeAdd) + '：' + item.name}}" aria-pressed="{{item.liked}}">
-                <image class="ico library-like-icon" src="/assets/heart-ink.png" alt="" />
-              </button>
-              <button class="mini" bindtap="handle" data-action="save" data-value="{{item.id}}">
-                <text class="action-label">{{item.saved ? copy.libraryAdded : copy.libraryAdd}}</text>
-              </button>
+              <view class="food-row-actions">
+                <button class="quiet library-like-button {{item.liked ? 'library-like-on' : ''}}" bindtap="handle" data-action="libraryLike"
+                  data-value="{{item.id}}" aria-label="{{(item.liked ? copy.libraryLikeRemove : copy.libraryLikeAdd) + '：' + item.name}}" aria-pressed="{{item.liked}}">
+                  <image class="ico library-like-icon" src="/assets/heart-ink.png" alt="" />
+                </button>
+                <button class="mini row-blacklist-button" bindtap="handle" data-action="blacklistAdd" data-value="{{item.id}}"
+                  aria-label="{{copy.blacklistAdd}}：{{item.name}}">
+                  <text class="action-label">{{copy.blacklistRowAdd}}</text>
+                </button>
+                <button class="mini" bindtap="handle" data-action="save" data-value="{{item.id}}">
+                  <text class="action-label">{{item.saved ? copy.libraryAdded : copy.libraryAdd}}</text>
+                </button>
+              </view>
             </view>
           </view>
           <view wx:if="{{libraryMore}}" class="library-more {{libraryLoading ? 'library-more-loading' : ''}}" role="status">
@@ -408,89 +416,76 @@
       </view>
     </block>
     <block wx:if="{{tab === 2}}">
-      <view class="list-pane">
+      <view class="list-pane activity-results">
         <view class="tabs">
           <button class="segment {{section === '清单' ? 'selected' : ''}}" bindtap="handle" data-action="section" data-value="清单" aria-pressed="{{section === '清单'}}">
-            <text class="action-label">{{copy.savedTab}} {{saved.length}}</text>
+            <text class="action-label">{{copy.savedTab}} {{activityCounts.saved}}</text>
           </button>
           <button class="segment {{section === '历史' ? 'selected' : ''}}" bindtap="handle" data-action="section" data-value="历史" aria-pressed="{{section === '历史'}}">
-            <text class="action-label">{{copy.historyTab}} {{history.length}}</text>
+            <text class="action-label">{{copy.historyTab}} {{activityCounts.history}}</text>
           </button>
           <button class="segment {{section === '黑名单' ? 'selected' : ''}}" bindtap="handle" data-action="section" data-value="黑名单" aria-pressed="{{section === '黑名单'}}">
-            <text class="action-label">{{copy.blacklistTab}} {{blacklist.length}}</text>
+            <text class="action-label">{{copy.blacklistTab}} {{activityCounts.blacklist}}</text>
           </button>
         </view>
-        <block wx:if="{{section === '清单'}}">
-          <view wx:if="{{saved.length}}" class="list-action">
-            <button class="primary" bindtap="handle" data-action="openSavedResult" disabled="{{!canDrawSaved}}">
-              <image class="ico saved-draw-icon" src="/assets/dices-white.png" alt="" />{{copy.savedDraw}}</button>
-          </view>
-          <view class="food-list" wx:if="{{saved.length}}">
-            <view class="food-row" wx:for="{{saved}}" wx:key="id">
-              <button class="row-main" bindtap="handle" data-action="detail" data-value="{{item.id}}" >
-                <image class="food-icon" src="{{item.icon}}"/>
+        <view wx:if="{{activityList === 'saved' ? activityCounts.saved : false}}" class="list-action">
+          <button class="primary" bindtap="handle" data-action="openSavedResult" disabled="{{!canDrawSaved}}">
+            <image class="ico saved-draw-icon" src="/assets/dices-white.png" alt="" />{{copy.savedDraw}}</button>
+        </view>
+        <scroll-view class="list-scroll activity-scroll" scroll-y="true" lower-threshold="120" bindscrolltolower="loadMoreActivity"
+          scroll-into-view="{{'activity-start-' + activityList}}" role="region"
+          aria-label="{{activityList === 'history' ? copy.historyTab : (activityList === 'blacklist' ? copy.blacklistTab : copy.savedTab)}}" tabindex="0">
+          <view id="activity-start-saved"></view><view id="activity-start-history"></view><view id="activity-start-blacklist"></view>
+          <view class="food-list" wx:if="{{activityCounts[activityList]}}">
+            <view class="food-row food-row-with-actions" wx:for="{{(activityList === 'history' ? history : (activityList === 'blacklist' ? blacklist : saved))}}" wx:key="key">
+              <include src="/shared/dish-thumbnail.wxml" />
+              <button class="row-main" bindtap="handle" data-action="detail" data-value="{{item.id}}"
+                disabled="{{activityList === 'blacklist' ? !item.available : false}}">
                 <view class="row-copy">
                   <text class="row-title">{{item.name}}</text>
-                  <text class="sub">{{item.tags}}</text>
-                  <text wx:if="{{item.blocked}}" class="warn">{{item.warning}}</text>
+                  <text class="sub">{{activityList === 'history' ? item.when + ' · ' + item.status : item.tags}}</text>
+                  <text wx:if="{{activityList === 'blacklist' ? false : item.blocked}}" class="warn">{{item.warning}}</text>
                 </view>
               </button>
-              <button class="mini" bindtap="handle" data-action="save" data-value="{{item.id}}">
-                <text class="action-label">{{copy.savedRemove}}</text>
-              </button>
+              <view class="food-row-actions">
+                <button wx:if="{{activityList === 'saved'}}" class="mini" bindtap="handle" data-action="save" data-value="{{item.id}}">
+                  <text class="action-label">{{copy.savedRemove}}</text>
+                </button>
+                <button wx:if="{{activityList === 'history'}}" class="mini history-repeat" bindtap="handle" data-action="openDishResult" data-value="{{item.id}}" disabled="{{item.blocked}}">
+                  <text class="action-label">{{copy.historyRepeat}}</text>
+                </button>
+                <button wx:if="{{activityList === 'saved' || (activityList === 'history' ? item.available : false)}}" class="mini row-blacklist-button"
+                  bindtap="handle" data-action="{{item.blacklisted ? 'blacklistRemove' : 'blacklistAdd'}}" data-entry="{{item.key}}"
+                  data-value="{{item.id}}" aria-label="{{(item.blacklisted ? copy.blacklistRemove : copy.blacklistAdd) + '：' + item.name}}">
+                  <text class="action-label">{{item.blacklisted ? copy.blacklistRowRemove : copy.blacklistRowAdd}}</text>
+                </button>
+                <button wx:if="{{activityList === 'history'}}" class="mini history-delete" bindtap="handle" data-action="deleteEntry" data-value="{{item.key}}" aria-label="{{copy.historyDeletePrefix}}{{item.name}}{{copy.historyDeleteSuffix}}">
+                  <image class="ico" src="/assets/x-ink.png" />
+                </button>
+                <button wx:if="{{activityList === 'blacklist'}}" class="mini" bindtap="handle" data-action="blacklistRemove" data-value="{{item.id}}">
+                  <text class="action-label">{{copy.blacklistRemove}}</text>
+                </button>
+              </view>
             </view>
           </view>
-          <view wx:if="{{!saved.length}}" class="empty">
-            <image class="empty-icon" src="/assets/bookmark-ink.png" />
-            <text class="row-title">{{copy.savedEmpty}}</text>
-            <text class="sub">{{copy.savedHint}}</text>
-            <button class="secondary" bindtap="handle" data-action="nav" data-value="1" >{{copy.savedGoLibrary}}</button>
-          </view>
-        </block>
-        <block wx:if="{{section === '历史'}}">
-          <view class="food-list" wx:if="{{history.length}}">
-            <view class="food-row" wx:for="{{history}}" wx:key="key">
-              <button class="row-main" bindtap="handle" data-action="detail" data-value="{{item.id}}" >
-                <image class="food-icon" src="{{item.icon}}"/>
-                <view class="row-copy">
-                  <text class="row-title">{{item.name}}</text>
-                  <text class="sub">{{item.when}} · {{item.status}}</text>
-                  <text wx:if="{{item.blocked}}" class="warn">{{item.warning}}</text>
-                </view>
-              </button>
-              <button class="mini history-repeat" bindtap="handle" data-action="openDishResult" data-value="{{item.id}}" disabled="{{item.blocked}}">
-                <text class="action-label">{{copy.historyRepeat}}</text>
-              </button>
-              <button class="mini history-delete" bindtap="handle" data-action="deleteEntry" data-value="{{item.key}}" aria-label="{{copy.historyDeletePrefix}}{{item.name}}{{copy.historyDeleteSuffix}}">
-                <image class="ico" src="/assets/x-ink.png" />
-              </button>
+          <view wx:if="{{activityMore}}" class="activity-more" aria-hidden="true"></view>
+          <block wx:if="{{!activityCounts[activityList]}}">
+            <view wx:if="{{activityList === 'saved'}}" class="empty">
+              <image class="empty-icon" src="/assets/bookmark-ink.png" />
+              <text class="row-title">{{copy.savedEmpty}}</text>
+              <text class="sub">{{copy.savedHint}}</text>
+              <button class="secondary" bindtap="handle" data-action="nav" data-value="1">{{copy.savedGoLibrary}}</button>
             </view>
-          </view>
-          <view wx:if="{{!history.length}}" class="empty">
-            <text class="row-title">{{copy.historyEmpty}}</text>
-            <button class="secondary" bindtap="handle" data-action="nav" data-value="0" >{{copy.historyGoHome}}</button>
-          </view>
-        </block>
-        <block wx:if="{{section === '黑名单'}}">
-          <view class="food-list" wx:if="{{blacklist.length}}">
-            <view class="food-row" wx:for="{{blacklist}}" wx:key="id">
-              <button class="row-main" bindtap="handle" data-action="detail" data-value="{{item.id}}" disabled="{{!item.available}}">
-                <image class="food-icon" src="{{item.icon}}" alt="" />
-                <view class="row-copy">
-                  <text class="row-title">{{item.name}}</text>
-                  <text class="sub">{{item.tags}}</text>
-                </view>
-              </button>
-              <button class="mini" bindtap="handle" data-action="blacklistRemove" data-value="{{item.id}}">
-                <text class="action-label">{{copy.blacklistRemove}}</text>
-              </button>
+            <view wx:if="{{activityList === 'history'}}" class="empty">
+              <text class="row-title">{{copy.historyEmpty}}</text>
+              <button class="secondary" bindtap="handle" data-action="nav" data-value="0">{{copy.historyGoHome}}</button>
             </view>
-          </view>
-          <view wx:if="{{!blacklist.length}}" class="empty">
-            <text class="row-title">{{copy.blacklistEmpty}}</text>
-            <text class="sub">{{copy.blacklistHint}}</text>
-          </view>
-        </block>
+            <view wx:if="{{activityList === 'blacklist'}}" class="empty">
+              <text class="row-title">{{copy.blacklistEmpty}}</text>
+              <text class="sub">{{copy.blacklistHint}}</text>
+            </view>
+          </block>
+        </scroll-view>
       </view>
     </block>
     <block wx:if="{{tab === 3}}">
@@ -533,7 +528,7 @@
     </block>
     </block>
   </view>
-  <view class="nav {{sheet ? 'library-nav-hidden' : ''}}" wx:if="{{(recipeOpen || detailOpen || deliveryOpen || resultMode) ? false : (!sheet || libraryPage)}}"
+  <view class="nav {{sheet ? 'list-nav-hidden' : ''}}" wx:if="{{(recipeOpen || detailOpen || deliveryOpen || resultMode) ? false : (!sheet || libraryPage || activityPage)}}"
     aria-hidden="{{!!sheet}}">
     <button class="nav-link {{item.active ? 'active' : ''}}" bindtap="handle" data-action="nav" data-value="{{item.id}}" wx:for="{{nav}}" wx:key="id">
       <image class="nav-icon" src="{{item.img}}"/>
@@ -565,13 +560,13 @@
           <view class="optgroup">
             <text class="optlabel">{{copy.foodTypes}}</text>
             <view class="chips">
-              <button class="chip {{item.on ? 'on' : ''}}" bindtap="handle" data-action="libType" data-value="{{item.value}}" wx:for="{{libTypes}}" wx:key="value" aria-pressed="{{item.on}}">{{item.label}}</button>
+              <button class="chip {{item.on ? 'on' : ''}}" bindtap="handle" data-action="libType" data-value="{{item.value}}" wx:for="{{libTypes}}" wx:key="value" aria-pressed="{{item.on}}"><text class="action-label">{{item.label}}</text></button>
             </view>
             <view class="category-children" wx:if="{{libTypeSections.length}}" role="group" aria-label="{{copy.foodSubtypes}}">
               <view class="category-child-row" wx:for="{{libTypeSections}}" wx:for-item="category" wx:key="value" role="group" aria-label="{{category.label}}">
                 <text class="category-child-label">{{category.label}}</text>
                 <view class="chips">
-                  <button class="chip {{item.on ? 'on' : ''}}" bindtap="handle" data-action="libType" data-value="{{item.value}}" wx:for="{{category.items}}" wx:key="value" aria-pressed="{{item.on}}">{{item.label}}</button>
+                  <button class="chip {{item.on ? 'on' : ''}}" bindtap="handle" data-action="libType" data-value="{{item.value}}" wx:for="{{category.items}}" wx:key="value" aria-pressed="{{item.on}}"><text class="action-label">{{item.label}}</text></button>
                 </view>
               </view>
             </view>
@@ -579,13 +574,13 @@
           <view class="optgroup">
             <text class="optlabel">{{copy.cuisine}}</text>
             <view class="chips">
-              <button class="chip {{item.on ? 'on' : ''}}" bindtap="handle" data-action="libCuisine" data-value="{{item.value}}" wx:for="{{libCuisines}}" wx:key="value" aria-pressed="{{item.on}}">{{item.value}}</button>
+              <button class="chip {{item.on ? 'on' : ''}}" bindtap="handle" data-action="libCuisine" data-value="{{item.value}}" wx:for="{{libCuisines}}" wx:key="value" aria-pressed="{{item.on}}"><text class="action-label">{{item.value}}</text></button>
             </view>
           </view>
           <view class="optgroup">
             <text class="optlabel">{{copy.taste}}</text>
             <view class="chips">
-              <button class="chip {{item.on ? 'on' : ''}}" bindtap="handle" data-action="libFlavor" data-value="{{item.value}}" wx:for="{{libFlavors}}" wx:key="value" aria-pressed="{{item.on}}">{{item.label}}</button>
+              <button class="chip {{item.on ? 'on' : ''}}" bindtap="handle" data-action="libFlavor" data-value="{{item.value}}" wx:for="{{libFlavors}}" wx:key="value" aria-pressed="{{item.on}}"><text class="action-label">{{item.label}}</text></button>
             </view>
           </view>
         </block>
@@ -613,7 +608,7 @@
           <view class="optgroup" wx:for="{{excludeGroups}}" wx:for-item="group" wx:key="key" data-restriction-category="{{group.key}}">
             <text class="optlabel">{{group.title}}</text>
             <view wx:if="{{group.items.length}}" class="chips" role="group" aria-label="{{group.title}}">
-              <button class="chip {{item.on ? 'on' : ''}}" bindtap="handle" data-action="exclude" data-value="{{item.value}}" wx:for="{{group.items}}" wx:key="value" aria-pressed="{{item.on}}">{{item.value}}</button>
+              <button class="chip {{item.on ? 'on' : ''}}" bindtap="handle" data-action="exclude" data-value="{{item.value}}" wx:for="{{group.items}}" wx:key="value" aria-pressed="{{item.on}}"><text class="action-label">{{item.value}}</text></button>
             </view>
             <view wx:if="{{group.customItems.length}}" class="chips custom-restriction-list">
               <view class="custom-restriction-chip" wx:for="{{group.customItems}}" wx:key="value">
@@ -665,7 +660,7 @@
               </view>
               <view class="about-topic">
                 <text class="about-topic-title" role="heading" aria-level="3">{{copy.aboutDeliveryHeading}}</text>
-                <text class="about-note">{{copy.aboutDeliveryNote}}</text>
+                <text class="about-note">{{deliveryAvailable ? copy.aboutDeliveryNote : copy.statusDeliveryUnavailable}}</text>
               </view>
             </view>
             <view class="about-panel">

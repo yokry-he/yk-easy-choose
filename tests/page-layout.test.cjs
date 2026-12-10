@@ -14,8 +14,9 @@ async function checkLayouts(preview) {
   const failures = []
   // 模拟微信 v2 的 wx-button:not([size=mini])，浏览器预览的原生 HTML 按钮没有这条规则。
   const nativePreview = preview.replace('<style>', '<style>button:not([size=mini]){width:184px;margin-left:auto;margin-right:auto}')
+  const demoPreview = nativePreview.replace(/const productionBuild=(true|false);/, 'const productionBuild=false;')
   // 轮播和备料的操作回归使用固定菜谱集合，菜品不断增加时仍能复现同一条交互路径。
-  const layoutPreview = nativePreview.replace(/^const embeddedCatalog=.+;$/m, 'const embeddedCatalog=null;')
+  const layoutPreview = demoPreview.replace(/^const embeddedCatalog=.+;$/m, 'const embeddedCatalog=null;')
     .replace('modules["./model"]={};',
     'modules["./recipes"].recipes = modules["./recipes"].recipes.slice(0, 9);modules["./model"]={};')
   for (const [width, height] of [[320, 504], [320, 568], [390, 844], [430, 932], [1440, 900], [568, 320]]) {
@@ -88,6 +89,21 @@ async function checkLayouts(preview) {
           }
         }
       }
+      const checkBlacklistButton = (state, row, action = 'blacklistAdd') => {
+        const button = page.querySelector(row + ' [data-action="' + action + '"]')
+        const caption = button?.querySelector('.action-label')
+        const bounds = button?.getBoundingClientRect()
+        const label = caption?.getBoundingClientRect()
+        const expectedName = action === 'blacklistAdd' ? '加入黑名单' : '移出黑名单'
+        const expectedText = action === 'blacklistAdd' ? '拉黑' : '解除拉黑'
+        if (!bounds || bounds.width < 44 || bounds.height < 44 || !label ||
+          caption.textContent.trim() !== expectedText ||
+          label.left < bounds.left - 0.5 || label.right > bounds.right + 0.5 ||
+          label.top < bounds.top - 0.5 || label.bottom > bounds.bottom + 0.5 ||
+          !button.getAttribute('aria-label')?.startsWith(expectedName + '：')) {
+          failures.push(where + ' ' + state + ' 的黑名单入口缺失、裁切或缺少完整名称')
+        }
+      }
       const checkGap = (state, leading, following, expected) => {
         const before = rect(leading)
         const after = rect(following)
@@ -98,6 +114,15 @@ async function checkLayouts(preview) {
           failures.push(where + ' ' + state + ' 横向边缘未对齐')
         }
         if (page.documentElement.scrollWidth > width) failures.push(where + ' ' + state + ' 页面出现横向滚动')
+      }
+      const checkChipLabels = (state, selector) => {
+        for (const button of page.querySelectorAll(selector)) {
+          const bounds = button.getBoundingClientRect()
+          const label = button.querySelector('.action-label')?.getBoundingClientRect()
+          if (!label || bounds.height < 43.5 || Math.abs(label.top - bounds.top - (bounds.bottom - label.bottom)) > 1) {
+            failures.push(where + ' ' + state + ' 标签文字未上下居中 ' + button.textContent.trim())
+          }
+        }
       }
       const checkTypeLayout = state => {
         for (const selector of ['.taste-options', '.category-grid', '.type-picker-actions', '.category-children .chips']) {
@@ -127,6 +152,14 @@ async function checkLayouts(preview) {
         const title = rect('.taste-heading')
         const titleLine = parseFloat(frame.contentWindow.getComputedStyle(page.querySelector('.taste-heading')).lineHeight)
         if (title.height > titleLine + 0.5) failures.push(where + ' ' + state + ' 默认首页标题被挤成多行')
+        const typeMode = rect('.type-mode')
+        const selectedMode = rect('.type-mode [aria-pressed="true"] .type-mode-label')
+        const modeButtons = [...page.querySelectorAll('.type-mode .segment')].map(button => button.getBoundingClientRect())
+        if (!selectedMode || typeMode.height > 44.5 || selectedMode.height > 36.5 ||
+            modeButtons.length !== 2 || modeButtons.some(button => button.width < 43.5 || button.height < 43.5)) {
+          failures.push(where + ' ' + state + ' 单选和多选的外观未收紧或点击区不足')
+        }
+        checkChipLabels(state, '.taste-options .chip, .type-mode .segment, .category-children .chip')
       }
       const checkSheet = state => {
         if (themeBackground) checkTheme()
@@ -280,6 +313,7 @@ async function checkLayouts(preview) {
         checkPageInsets('外卖')
         checkGap('外卖菜品和商家列表', '.delivery-page .dish-page-hero', '.delivery-options', pageGap)
         checkChildren('外卖平台', '.delivery-platforms')
+        checkChipLabels('外卖平台', '.delivery-platforms .chip')
         if (page.querySelector('.delivery-shop')) {
           checkChildren('外卖商家', '.delivery-shop')
           if (rect('.delivery-link').width > rect('.delivery-shop').width / 2) failures.push(where + ' 外卖按钮挤压商家名称')
@@ -537,30 +571,58 @@ async function checkLayouts(preview) {
 
         click('nav', '1')
         checkHeading('菜品库')
-        if (fontSize('.brand-label') !== (width <= 355 ? 17 : wideType ? 21 : 20) ||
-          fontSize('.library-heading .heading') !== (width <= 355 ? 16 : wideType ? 19 : 18)) {
+        if (fontSize('.brand-label') !== (width <= 355 ? 17 : wideType ? 21 : 20)) {
           failures.push(where + ' 菜品库标题未按宽度适配字号')
         }
-        if (['.library-controls .quiet', '.library-layout .segment', '.searchbar'].some(selector => rect(selector).height < 44 - 0.5)) {
-          failures.push(where + ' 菜品库顶部控件点击区不足 44px')
+        const toolbarBounds = rect('.library-toolbar')
+        if (rect('.brandbar').bottom > toolbarBounds.top) throw new Error('菜品库品牌标题未放在搜索工具栏上方')
+        const toolbarItems = [...page.querySelector('.library-toolbar').children].map(item => item.getBoundingClientRect())
+        if (toolbarBounds.height < 51.5 || toolbarBounds.height > 56.5 || toolbarItems.length !== 4 ||
+            toolbarItems.some(item => item.height < 43.5 || item.width < 43.5 || Math.abs(item.top - toolbarItems[0].top) > 0.5) ||
+            rect('.search').width < 65) {
+          failures.push(where + ' 菜品库工具栏未保持单行或控件尺寸不足')
         }
         click('libraryLike', '番茄鸡蛋盖饭')
+        const unselectedHeart = page.querySelector('[data-action="libraryToggleLikes"] img').src
         click('libraryToggleLikes')
+        const likesToggle = page.querySelector('[data-action="libraryToggleLikes"]')
         if (page.querySelectorAll('.library-results .food-row').length !== 1 ||
-          page.querySelector('.library-results [data-action="libraryLike"]')?.getAttribute('aria-pressed') !== 'true') {
+          likesToggle.getAttribute('aria-pressed') !== 'true' || likesToggle.querySelector('img').src === unselectedHeart ||
+          page.querySelector('.library-results [data-action="libraryLike"]')?.getAttribute('aria-pressed') !== 'true' ||
+          page.querySelector('.library-result-count').textContent.trim() !== '共 1 道') {
           throw new Error('菜品库喜欢筛选未生效')
         }
         click('libraryLike', '番茄鸡蛋盖饭')
-        if (!page.querySelector('.library-results .empty')) throw new Error('取消喜欢后仍显示原菜品')
+        if (!page.querySelector('.library-results .empty') || page.querySelector('.library-result-count').textContent.trim() !== '共 0 道') {
+          throw new Error('取消喜欢后未清空列表或更新浮标')
+        }
         click('libraryToggleLikes')
         if (page.querySelector('[data-action="moreLibrary"]')) {
           throw new Error('菜品库仍显示手动加载按钮')
         }
-        checkChildren('菜品库操作栏', '.library-heading')
+        checkChildren('菜品库操作栏', '.library-toolbar')
         checkChildren('菜品库列表', '.library-results .food-row')
-        if (rect('.library-heading .quiet').width > 96 || rect('.library-results .mini').width > 96) {
-          failures.push(where + ' 菜品库筛选或加入清单按钮占用超出默认文案所需的空间')
+        checkChildren('菜品库列表操作组', '.library-results .food-row .food-row-actions')
+        checkBlacklistButton('菜品库列表', '.library-results .food-row')
+        if (rect('.library-filter-tool').width > 84.5 || rect('.library-results .mini').width > 96) {
+          failures.push(where + ' 菜品库按钮过宽')
         }
+        const checkCountPlacement = () => {
+          const count = page.querySelector('.library-result-count')
+          const countBounds = count.getBoundingClientRect()
+          const brand = rect('.brandbar .brand')
+          const header = rect('.brandbar')
+          const results = rect('.library-scroll')
+          if (Math.abs(rect('.nav').top - results.bottom) > 1) {
+            throw new Error('菜品列表和底栏之间仍有空带')
+          }
+          if (!count.closest('.brandbar') || countBounds.left < brand.right - 0.5 ||
+            countBounds.right > header.right + 0.5 || countBounds.top < header.top - 0.5 ||
+            countBounds.bottom > header.bottom + 0.5 || count.scrollWidth > count.clientWidth + 1) {
+            throw new Error('菜品数量未完整显示在标题旁')
+          }
+        }
+        checkCountPlacement()
         if (page.querySelectorAll('.library-results .food-row').length !== 36) throw new Error('菜库首批展示数量不正确')
         let firstRow = page.querySelector('.library-results .food-row')
         let thumbnail = firstRow.querySelector('.library-thumbnail')
@@ -587,11 +649,10 @@ async function checkLayouts(preview) {
           throw new Error('配图加载失败后没有回退图标或禁用大图')
         }
         const libraryScroll = page.querySelector('.library-scroll')
-        if (!libraryScroll || libraryScroll.clientHeight <= 0 || libraryScroll.scrollHeight <= libraryScroll.clientHeight ||
-          Math.abs(rect('.library-scroll').bottom - rect('.nav').top) > 1) {
-          throw new Error('菜品列表没有占满切换栏与底栏之间的滚动区域')
+        if (!libraryScroll || libraryScroll.clientHeight <= 0 || libraryScroll.scrollHeight <= libraryScroll.clientHeight) {
+          throw new Error('菜品列表缺少可滚动区域')
         }
-        const pinned = ['.brandbar', '.searchbar', '.library-heading', '.library-layout', '.nav']
+        const pinned = ['.brandbar', '.library-toolbar', '.searchbar', '.library-filter-tool', '[data-action="libraryToggleLayout"]', '.library-result-count', '.nav']
         const pinnedTops = pinned.map(selector => rect(selector).top)
         libraryScroll.scrollTop = libraryScroll.scrollHeight
         // 虚拟时间下 iframe 的原生 scroll 派发受 Chrome 渲染节拍影响，滚动坐标本身仍由浏览器计算。
@@ -602,7 +663,14 @@ async function checkLayouts(preview) {
           throw new Error('滚动追加下一批后未保留已显示列表和位置，或未在末批停下')
         }
         if (frame.contentWindow.scrollY || pinned.some((selector, index) => Math.abs(rect(selector).top - pinnedTops[index]) > 0.5)) {
-          throw new Error('菜品库滚动时顶部操作栏或底栏发生移动')
+          throw new Error('滚动时标题、工具栏、结果数量与底栏应固定')
+        }
+        libraryScroll.scrollTop = libraryScroll.scrollHeight
+        checkCountPlacement()
+        const lastRow = rect('.library-results .food-row:last-child')
+        const scrollBounds = rect('.library-scroll')
+        if (lastRow.top < scrollBounds.top - 1 || lastRow.bottom > scrollBounds.bottom + 1) {
+          throw new Error('列表滚动到底部时最后一行未完整显示')
         }
         const libraryOffset = libraryScroll.scrollTop
         click('detail', firstRow.querySelector('[data-action="detail"]').dataset.value)
@@ -617,29 +685,38 @@ async function checkLayouts(preview) {
         if (page.querySelector('.library-scroll').scrollTop !== 0) throw new Error('搜索后滚动区域未回到顶部')
         search('')
         if (page.querySelectorAll('.library-results .food-row').length !== 36) throw new Error('清空搜索后未重置首批显示数量')
-        checkGap('菜品库切换栏', '.library-heading', '.library-layout', sectionGap)
-        checkGap('菜品库列表', '.library-layout', '.food-row', sectionGap)
+        checkGap('菜品库工具栏与滚动区', '.library-toolbar', '.library-scroll', 0)
+        checkGap('菜品库列表', '.library-toolbar', '.food-row', 0)
         search('无匹配的菜谱名称')
-        checkGap('菜品库空态', '.library-layout', '.empty', sectionGap)
+        checkGap('菜品库空态', '.library-toolbar', '.empty', sectionGap)
         search('麻婆豆腐')
-        const toggleCards = page.querySelector('[data-action="libraryLayout"][data-value="cards"]')
+        click('sheet', 'libFilters')
+        click('libCuisine', '川菜')
+        click('libFlavor', '辣')
+        click('close')
+        const toggleCards = page.querySelector('[data-action="libraryToggleLayout"]')
         toggleCards.focus()
         toggleCards.click()
         const card = page.querySelector('.library-card')
         const cardPhoto = rect('.library-card .library-thumbnail-button')
         const cardLabel = rect('.library-card .row-main')
         const cardDesc = page.querySelector('.library-card-description')
-        const layout = page.querySelector('.library-layout [aria-pressed="true"]')
+        const layout = page.querySelector('[data-action="libraryToggleLayout"]')
         if (!card || !cardPhoto || !cardLabel || !cardDesc?.textContent.trim() ||
             cardPhoto.width < 220 || Math.abs(cardPhoto.width * 9 / 16 - cardPhoto.height) > 1 ||
             cardLabel.top < cardPhoto.bottom - .5 || rect('.library-card .library-like-button').top < cardLabel.bottom - .5 ||
-            page.querySelector('.search').value !== '麻婆豆腐' || layout !== page.activeElement || layout.dataset.value !== 'cards' ||
+            page.querySelector('.search').value !== '麻婆豆腐' || layout !== page.activeElement ||
+            !layout.querySelector('.library-view-cards') || !layout.getAttribute('aria-label').includes('大卡片') ||
+            page.querySelector('.library-filter-count')?.textContent !== '2' ||
             JSON.parse(page.defaultView.localStorage.getItem(storageKey)).libraryLayout !== 'cards') {
           throw new Error('大卡片未保留查询、焦点或显示整行大图与下方文字')
         }
-        checkChildren('菜品库切换栏', '.library-layout')
+        checkChildren('菜品库工具栏', '.library-toolbar')
         checkChildren('菜品库大卡片', '.library-card')
-        checkGap('菜品库大卡片', '.library-layout', '.library-card', sectionGap)
+        checkChildren('菜品库大卡片操作组', '.library-card .food-row-actions')
+        checkBlacklistButton('菜品库大卡片', '.library-card')
+        checkCountPlacement()
+        checkGap('菜品库大卡片', '.library-toolbar', '.library-card', sectionGap)
         if (fontSize('.library-card .row-title') !== (width <= 355 ? 16 : wideType ? 19 : 18) || fontSize('.library-card-description') < 14) {
           failures.push(where + ' 大卡片未区分响应式菜名与正文字号')
         }
@@ -679,6 +756,10 @@ async function checkLayouts(preview) {
         checkResult('菜库选餐', '.recommend-deck')
         await back('.search')
         if (!page.querySelector('.library-card')) throw new Error('从详情返回后未保留大卡片')
+        click('sheet', 'libFilters')
+        click('libCuisine', '川菜')
+        click('libFlavor', '辣')
+        click('close')
         search('')
         const firstCard = page.querySelector('.library-card')
         const cardScroll = page.querySelector('.library-scroll')
@@ -687,13 +768,15 @@ async function checkLayouts(preview) {
         if (page.querySelectorAll('.library-card').length <= 36 || page.querySelector('.library-card') !== firstCard) {
           throw new Error('大卡片滚动时未追加或保留旧卡片')
         }
-        click('libraryLayout', 'list')
-        if (page.querySelector('.library-card') || !page.querySelector('.library-results .food-row')) {
+        click('libraryToggleLayout')
+        if (page.querySelector('.library-card') || !page.querySelector('.library-results .food-row') ||
+          !page.querySelector('.library-view-list') || page.querySelector('.library-filter-count')) {
           throw new Error('大卡片无法切回列表')
         }
         click('sheet', 'libFilters')
         checkSheet('菜品库筛选')
         checkChildren('菜品库筛选', '.sheet-scroll .chips', 'start')
+        checkChipLabels('菜品库筛选', '.sheet-scroll .chip')
         if (!page.querySelector('.category-child-row[aria-label="饭类"] [data-action="libType"][data-value="盖饭"]')) {
           throw new Error('菜品库缺少主分类下的细分类选项')
         }
@@ -701,12 +784,31 @@ async function checkLayouts(preview) {
 
         click('nav', '2')
         checkHeading('历史和清单')
+        const checkActivityPhoto = () => {
+          const thumbnail = page.querySelector('.activity-scroll .library-thumbnail')
+          const photo = thumbnail?.getAttribute('src')
+          if (!photo?.startsWith('data:image/jpeg') || thumbnail.loading !== 'lazy' ||
+            Math.abs(thumbnail.getBoundingClientRect().width - 46) > 0.5) {
+            throw new Error('历史和清单未使用菜品库的缩略图')
+          }
+          click('previewLibraryPhoto')
+          if (frame.contentWindow.location.hash || page.querySelector('.library-photo')?.getAttribute('src') !== photo) {
+            throw new Error('历史和清单未在当前列表显示大图')
+          }
+          click('close')
+          if (Math.abs(rect('.activity-scroll').bottom - rect('.nav').top) > 1) {
+            throw new Error('历史和清单的滚动区域未铺至底栏')
+          }
+        }
         checkGap('清单空态', '.tabs', '.empty', sectionGap)
         checkChildren('清单空态', '.empty')
         checkChildren('历史清单切换', '.list-pane .tabs')
         click('section', '历史')
         checkGap('历史列表', '.tabs', '.food-row', sectionGap)
         checkChildren('历史列表', '.food-row')
+        checkChildren('历史列表操作组', '.food-row .food-row-actions')
+        checkBlacklistButton('历史列表', '.food-row')
+        checkActivityPhoto()
         if (rect('.history-delete').width !== 44 || rect('.food-row .row-copy').width < 90) {
           failures.push(where + ' 历史操作挤占菜名或删除按钮不是 44px')
         }
@@ -715,6 +817,15 @@ async function checkLayouts(preview) {
         click('openDishResult', '麻婆豆腐')
         checkResult('历史再选', '.recommend-deck')
         await back('.history-repeat')
+        click('blacklistAdd', '麻婆豆腐')
+        if (!page.querySelector('.food-row .warn')?.textContent.includes('黑名单') ||
+          !page.querySelector('.history-repeat:disabled')) {
+          throw new Error('历史中拉黑后应保留记录并暂停再选')
+        }
+        checkBlacklistButton('已拉黑历史列表', '.food-row', 'blacklistRemove')
+        checkChildren('已拉黑历史操作组', '.food-row .food-row-actions')
+        click('blacklistRemove', '麻婆豆腐')
+        if (page.querySelector('.history-repeat:disabled')) throw new Error('移出黑名单后仍无法从历史再选')
         click('deleteEntry')
         checkGap('历史空态', '.tabs', '.empty', sectionGap)
         checkChildren('历史空态', '.empty')
@@ -729,7 +840,17 @@ async function checkLayouts(preview) {
         checkGap('清单抽选和列表', '.list-action', '.food-row', sectionGap)
         checkChildren('清单抽选', '.list-action', 'full')
         checkChildren('清单列表', '.food-row')
+        checkChildren('清单列表操作组', '.food-row .food-row-actions')
+        checkBlacklistButton('清单列表', '.food-row')
+        checkActivityPhoto()
         if (rect('.food-row .mini').width > 96) failures.push(where + ' 清单移除按钮占用超出默认文案所需的空间')
+        click('blacklistAdd', '麻婆豆腐')
+        if (!page.querySelector('.food-row .warn')?.textContent.includes('黑名单') ||
+          !page.querySelector('.list-action [data-action="openSavedResult"]:disabled')) {
+          throw new Error('想吃清单中拉黑后应保留清单条目并排除抽选')
+        }
+        checkBlacklistButton('已拉黑想吃清单', '.food-row', 'blacklistRemove')
+        click('blacklistRemove', '麻婆豆腐')
         click('openSavedResult')
         checkResult('清单抽菜', '.recommend-deck')
         await back('.list-action')
@@ -779,6 +900,7 @@ async function checkLayouts(preview) {
           checkSheet('我的 · ' + name)
           if (name === 'exclude') {
             checkChildren('我的忌口分组', '.sheet-scroll .chips', 'start')
+            checkChipLabels('我的忌口', '.sheet-scroll .chip')
             click('exclude', '蒜')
             const input = page.querySelector('.custom-restriction-input')
             if (!input || input.maxLength !== 24) throw new Error('自定义忌口缺少食材输入框或长度限制')
@@ -867,6 +989,7 @@ async function checkLayouts(preview) {
         click('section', '黑名单')
         checkGap('黑名单列表', '.tabs', '.food-row', sectionGap)
         checkChildren('黑名单列表', '.food-row')
+        checkActivityPhoto()
         click('blacklistRemove', '麻婆豆腐')
         checkGap('移除后的黑名单空态', '.tabs', '.empty', sectionGap)
 
@@ -904,6 +1027,7 @@ async function checkLayouts(preview) {
   const custom = {
     text: { homeTitle: '今天这一顿想找一种什么样的味道呢', homeRandom: '按我选的条件随机挑一道',
       navLibrary: '浏览全部家常菜品', homeConfirm: '看看有哪些菜', libraryPlaceholder: '试试搜番茄和鸡蛋',
+      libraryFilter: '按口味与菜系筛选菜品',
       detailConsider: '把这道菜加入今天这一顿的候选',
       platformMeituan: '美团外卖与附近商家',
       deliverySearch: '打开搜索看看有没有这道菜',
@@ -913,7 +1037,7 @@ async function checkLayouts(preview) {
   const frame = document.createElement('iframe')
   frame.style.cssText = 'display:block;border:0;width:320px;height:568px'
   const loaded = new Promise(resolve => frame.addEventListener('load', resolve, { once: true }))
-  frame.srcdoc = nativePreview.replace('yk-easy-choose.preview.v1', 'layout-custom-copy')
+  frame.srcdoc = demoPreview.replace('yk-easy-choose.preview.v1', 'layout-custom-copy')
     .replace('const media=matchMedia(', 'model.setUiConfig(' + JSON.stringify(custom) + ');\nconst media=matchMedia(')
   document.body.append(frame)
   await loaded
@@ -946,6 +1070,11 @@ async function checkLayouts(preview) {
       navLabel.width > nav.getBoundingClientRect().width) failures.push('窄屏长文案挤压了首页或底栏')
   nav.click()
   if (configured.querySelector('.search')?.placeholder !== custom.text.libraryPlaceholder) failures.push('菜品库未使用配置的搜索提示')
+  const longFilter = configured.querySelector('.library-filter-tool')
+  const longToolbar = configured.querySelector('.library-toolbar')
+  if (longFilter.getAttribute('aria-label') !== custom.text.libraryFilter || longFilter.offsetWidth > 84 ||
+      longToolbar.offsetHeight > 56 || longToolbar.scrollWidth > longToolbar.clientWidth ||
+      configured.querySelector('.search').offsetWidth < 65) failures.push('筛选长文案挤压了窄屏工具栏')
   configured.querySelector('[data-action="detail"][data-value="番茄鸡蛋盖饭"]').click()
   checkActionText('.dish-page [data-action="openDishResult"]')
   configured.querySelector('.dish-page [data-action="delivery"]').click()
@@ -971,7 +1100,95 @@ async function checkLayouts(preview) {
     }
   }
   if (configured.documentElement.scrollWidth > 320) failures.push('窄屏备料清单导致页面横向滚动')
+
+  const loadedActivity = new Promise(resolve => frame.addEventListener('load', resolve, { once: true }))
+  frame.srcdoc = layoutPreview.replace('yk-easy-choose.preview.v1', 'layout-long-history')
+    .replace('const media=matchMedia(', `model.state.history=Array.from({length:45}, (_,i)=>({id:'麻婆豆腐',key:'meal-'+i,time:Date.now()}));
+const media=matchMedia(`)
+  await loadedActivity
+  const activity = frame.contentDocument
+  activity.querySelector('[data-action="nav"][data-value="2"]').click()
+  activity.querySelector('[data-action="section"][data-value="历史"]').click()
+  const historyScroll = activity.querySelector('.activity-scroll')
+  const firstHistoryRow = historyScroll.querySelector('.food-row')
+  const tabsTop = activity.querySelector('.tabs').getBoundingClientRect().top
+  if (historyScroll.querySelectorAll('.food-row').length !== 36) failures.push('历史列表首批展示数量错误')
+  historyScroll.scrollTop = historyScroll.scrollHeight
+  historyScroll.dispatchEvent(new frame.contentWindow.Event('scroll'))
+  if (historyScroll.querySelectorAll('.food-row').length !== 45 || historyScroll.querySelector('.food-row') !== firstHistoryRow ||
+    historyScroll.scrollTop <= 0 || activity.querySelector('.tabs').getBoundingClientRect().top !== tabsTop) {
+    failures.push('历史列表触底未追加、滚动位置丢失或切换栏移动')
+  }
+  activity.querySelector('[data-action="section"][data-value="清单"]').click()
+  activity.querySelector('[data-action="section"][data-value="历史"]').click()
+  if (activity.querySelector('.activity-scroll').scrollTop !== 0) failures.push('切换历史分组后未回到列表顶部')
+  const secondHistoryBan = activity.querySelectorAll('.activity-scroll [data-action="blacklistAdd"]')[1]
+  if (!secondHistoryBan) throw new Error('历史记录缺少拉黑入口')
+  secondHistoryBan.focus()
+  secondHistoryBan.click()
+  const secondHistoryUnban = activity.querySelectorAll('.activity-scroll [data-action="blacklistRemove"]')[1]
+  if (!secondHistoryUnban || activity.activeElement !== secondHistoryUnban) {
+    failures.push('同一道菜有多条历史记录时，拉黑后焦点跳到其他记录')
+  }
+  secondHistoryUnban?.click()
+  const clickActivity = selector => activity.querySelector(selector).click()
+  clickActivity('[data-action="nav"][data-value="1"]')
+  const libraryDish = '.library-results [data-action="detail"][data-value="麻婆豆腐"]'
+  for (const layout of ['列表', '大卡片']) {
+    if (layout === '大卡片') clickActivity('[data-action="libraryToggleLayout"]')
+    const searchBox = activity.querySelector('.search')
+    searchBox.value = '麻婆豆腐'
+    searchBox.dispatchEvent(new frame.contentWindow.Event('input', { bubbles: true }))
+    const button = activity.querySelector('.library-scroll [data-action="blacklistAdd"][data-value="麻婆豆腐"]')
+    if (!button) throw new Error('菜品库' + layout + '缺少拉黑入口')
+    button.focus()
+    button.click()
+    if (activity.querySelector(libraryDish) || activity.activeElement !== activity.querySelector('.library-scroll')) {
+      failures.push('菜品库' + layout + '拉黑后未隐藏菜品或丢失焦点')
+    }
+    clickActivity('[data-action="nav"][data-value="2"]')
+    clickActivity('[data-action="section"][data-value="黑名单"]')
+    clickActivity('[data-action="blacklistRemove"][data-value="麻婆豆腐"]')
+    clickActivity('[data-action="nav"][data-value="1"]')
+    if (!activity.querySelector(libraryDish)) failures.push('移出黑名单后未恢复菜品库' + layout)
+  }
   frame.remove()
+  for (const [name, productionBuild, pathname] of [['生产构建', true, '/'], ['生产目录预览', false, '/prod/']]) {
+    const productionFrame = document.createElement('iframe')
+    productionFrame.style.cssText = 'display:block;border:0;width:390px;height:844px'
+    const ready = new Promise(resolve => productionFrame.addEventListener('load', resolve, { once: true }))
+    productionFrame.srcdoc = layoutPreview.replace('yk-easy-choose.preview.v1', 'layout-delivery-' + name)
+      .replace('const productionBuild=false;', 'const productionBuild=' + productionBuild + ';')
+      .replace('.test(location.pathname);', '.test(' + JSON.stringify(pathname) + ');')
+    document.body.append(productionFrame)
+    await ready
+    const releasePage = productionFrame.contentDocument
+    const releaseWindow = productionFrame.contentWindow
+    const click = selector => releasePage.querySelector(selector).click()
+    const checkReleaseNotice = (hash, source) => {
+      const toast = releasePage.querySelector('.toast')
+      if (toast.hidden || toast.textContent !== '外卖与附近商家暂未开放' ||
+        releaseWindow.location.hash !== hash || releasePage.querySelector('.delivery-page, .delivery-confirm')) {
+        failures.push(name + '的' + source + '未拦截外卖')
+      }
+    }
+    click('[data-action="nav"][data-value="1"]')
+    click('[data-action="detail"][data-value="番茄鸡蛋盖饭"]')
+    const detail = releaseWindow.location.hash
+    click('.dish-page [data-action="delivery"]')
+    checkReleaseNotice(detail, '菜品详情')
+    click('.dish-page [data-action="openDishResult"]')
+    const result = releaseWindow.location.hash
+    click('[data-action="delivery"]')
+    checkReleaseNotice(result, '抽菜结果')
+    click('[data-action="nearby"]')
+    checkReleaseNotice(result, '附近商家')
+    const route = new Promise(resolve => releaseWindow.addEventListener('hashchange', resolve, { once: true }))
+    releaseWindow.location.hash = 'delivery/' + encodeURIComponent('番茄鸡蛋盖饭')
+    await route
+    checkReleaseNotice('', '旧外卖直达链接')
+    productionFrame.remove()
+  }
   document.querySelector('pre').textContent = JSON.stringify(failures)
 }
 
@@ -989,11 +1206,12 @@ test('小程序各路由在微信按钮默认样式、各主题及不同宽度�
     const embedded = JSON.stringify(fixture).replaceAll('<', '\\u003c')
     writeFileSync(wrapper, '<!doctype html><meta charset="utf-8"><pre>未运行</pre><script>' +
       'document.currentScript.remove();(' + checkLayouts + ')(' + embedded + ')' +
-      '.catch(error => { document.querySelector("pre").textContent = JSON.stringify([String(error)]); });</script>')
+      '.catch(error => { document.querySelectorAll("iframe").forEach(frame => frame.remove()); ' +
+      'document.querySelector("pre").textContent = JSON.stringify([String(error)]); });</script>')
     const rendered = execFileSync(chrome, [
       '--headless', '--disable-background-networking', '--no-first-run',
       '--user-data-dir=' + join(scratch, 'chrome'),
-      '--virtual-time-budget=6000', '--dump-dom', pathToFileURL(wrapper).href
+      '--virtual-time-budget=10000', '--dump-dom', pathToFileURL(wrapper).href
     ], { encoding: 'utf8', timeout: 25000, maxBuffer: 8 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] })
     const report = rendered.match(/<pre>([^<]+)<\/pre>/)?.[1]
     assert(report?.startsWith('['), '浏览器未完成版面检查')

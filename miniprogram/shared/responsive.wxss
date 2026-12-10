@@ -14,6 +14,7 @@
   --font-reading:14px;
   --font-control:14px;
   --tap-size:44px;
+  --type-mode-label-height:36px;
   --content-max-width:600px;
   --page-gutter:19px;
   --page-padding-top:17px;
@@ -29,9 +30,10 @@
   --sheet-padding-top:12px;
   --sheet-padding-x:20px;
   --sheet-padding-bottom:15px;
-  --library-header-offset:22px;
-  --library-tab-padding:4px;
-  --search-padding-y:9px;
+  --library-toolbar-gap:6px;
+  --library-toolbar-padding:5px;
+  --library-count-height:28px;
+  --library-count-font:12px;
   --avatar-grid-columns:repeat(2,minmax(0,1fr));
   --profile-avatar-size:58px;
   --profile-art-width:205px;
@@ -103,8 +105,6 @@
     --panel-padding:10px;
     --sheet-padding-top:10px;
     --sheet-padding-bottom:12px;
-    --library-header-offset:12px;
-    --library-tab-padding:3px;
-    --search-padding-y:7px;
+    --library-toolbar-gap:4px;
   }
 }
