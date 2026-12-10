@@ -86,7 +86,8 @@
 - 界面功能图标取自 Lucide，授权文件见 `miniprogram/assets/LICENSE-lucide.txt`。品牌头像由 ImageGen 生成，描绘一位 Q 版古装侠客咬下一口刚蘸酱的葱饼。菜谱内可查看作者、图片许可及数据来源。照片经过缩放和显示裁切。
   - 首页横幅 `miniprogram/assets/home-banner-*.jpg` 由 ImageGen 生成，采用暖色手绘画风，描绘双侠蘸饼、满桌家常菜、选口味、备料和想吃清单。原餐桌示意图 `taste-table.jpg` 供既有菜谱目录引用。
   - “我的饭桌”的 `profile-banner.jpg` 延续双人头像画风。横幅上的两张个人形象使用同系列的单人图。
-  - 其余 58 道示例菜的 `dish-*.jpg` 由 ImageGen 按单道菜的品类和主要食材生成，采用自然光食物摄影风格。菜品详情标明这些图片为成品示意。
-  - 酸辣粉，Ccxk68，CC BY-SA 4.0。[原图](https://commons.wikimedia.org/wiki/File:Suanlafen.jpg) · [许可](https://creativecommons.org/licenses/by-sa/4.0/)
-  - 麻婆豆腐，Sichuanfoodlover，CC BY-SA 4.0。[原图](https://commons.wikimedia.org/wiki/File:Authentic_Mapo_Tofu.jpg) · [许可](https://creativecommons.org/licenses/by-sa/4.0/)
-  - 回锅肉，Huangdan2060，CC BY 3.0。[原图](https://commons.wikimedia.org/wiki/File:Hunan_cuisine,_twice-cooked_pork.jpg) · [许可](https://creativecommons.org/licenses/by/3.0/)
+  - 随包 61 道示例菜的配图由 ImageGen 按单道菜的品类和主要食材生成，菜谱详情标为成品示意。酸辣粉、麻婆豆腐和回锅肉使用横向封面，构图居中并保留完整碗盘，适合菜品库大卡片和方形缩略图。
+  - 旧线上目录和缓存识别到这三道菜的首发图片地址时，新客户端显示随包封面。首发照片保留给旧版目录，由小程序打包规则排除。
+  - 首发酸辣粉照片，Ccxk68，CC BY-SA 4.0。 [原图](https://commons.wikimedia.org/wiki/File:Suanlafen.jpg) · [许可](https://creativecommons.org/licenses/by-sa/4.0/)
+  - 首发麻婆豆腐照片，Sichuanfoodlover，CC BY-SA 4.0。 [原图](https://commons.wikimedia.org/wiki/File:Authentic_Mapo_Tofu.jpg) · [许可](https://creativecommons.org/licenses/by-sa/4.0/)
+  - 首发回锅肉照片，Huangdan2060，CC BY 3.0。 [原图](https://commons.wikimedia.org/wiki/File:Hunan_cuisine,_twice-cooked_pork.jpg) · [许可](https://creativecommons.org/licenses/by/3.0/)

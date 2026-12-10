@@ -344,7 +344,11 @@ async function checkLayouts(preview) {
         click('nav', '1')
         search('酸辣粉')
         click('previewLibraryPhoto', '酸辣粉')
-        await checkPhotoSheet('列表 · 竖版菜图')
+        await checkPhotoSheet('列表 · 酸辣粉图')
+        const suanlafenPhoto = page.querySelector('.library-photo')
+        if (suanlafenPhoto.naturalWidth * 9 !== suanlafenPhoto.naturalHeight * 16) {
+          failures.push(where + ' 酸辣粉未使用横向封面')
+        }
         click('close')
         search('')
         click('nav', '0')

@@ -59,6 +59,35 @@ test('发布快照沿用种子字段，接受随包图片和同源 HTTPS 图片'
   assert.deepEqual(parse(foodOnly).uiConfig, {})
 })
 
+test('原始三道菜仅在目录仍引用旧配图时改用新的随包封面', () => {
+  const data = catalog()
+  const replaced = [
+    ['酸辣粉', 'suanlafen.jpg', 'suanlafen-cover.jpg'],
+    ['麻婆豆腐', 'mapo-tofu.jpg', 'mapo-tofu-cover.jpg'],
+    ['回锅肉', 'twice-cooked-pork.jpg', 'twice-cooked-pork-cover.jpg']
+  ]
+  for (const prefix of ['/assets/', 'https://catalog.example.test/static/assets/',
+    'https://catalog.example.test/prod/static/assets/']) {
+    for (const [id, oldFile, newFile] of replaced) {
+      const image = prefix + oldFile
+      const food = { ...sampleFood, id, image }
+      const recipe = { ...sampleRecipe, id, image, photoCredit: '旧图', photoSource: 'https://example.test/old', photoLicense: '旧许可' }
+      const parsed = parse({ ...data, foods: [food], recipes: [recipe] })
+      assert.equal(parsed.foods[0].image, '/assets/' + newFile)
+      assert.equal(parsed.recipes[0].image, parsed.foods[0].image)
+      assert.match(parsed.recipes[0].photoCredit, /AI 生成/)
+      assert.equal(parsed.recipes[0].photoSource, '')
+      assert.equal(parsed.recipes[0].photoLicense, '')
+      const page = parseLibraryPage({ schemaVersion: 1, version: data.version, foods: [food] }, endpoint, data.version, [id])
+      assert.equal(page[0].image, parsed.foods[0].image)
+      const custom = 'https://catalog.example.test/media/dish/' + oldFile
+      const updated = parse({ ...data, foods: [{ ...food, image: custom }], recipes: [{ ...recipe, image: custom }] })
+      assert.equal(updated.foods[0].image, custom)
+      assert.equal(updated.recipes[0].photoCredit, '旧图')
+    }
+  }
+})
+
 test('旧目录中的历史默认品牌和版本升级到首发文案，自定义文案仍然生效', () => {
   const model = new Model(undefined, { text: { brand: '点兵点将', sheetAbout: '关于点兵点将', version: '0.1.0' } })
   assert.equal(model.copy.brand, '点饼点酱')
