@@ -1,0 +1,22 @@
+<view class="avatar-gallery">
+  <text class="avatar-intro">{{copy.avatarHint}}</text>
+  <view class="avatar-group" wx:for="{{avatarGroups}}" wx:for-item="group" wx:key="title" role="group" aria-label="{{copy[group.title]}}">
+    <text class="avatar-group-title">{{copy[group.title]}}</text>
+    <view class="avatar-grid">
+      <view class="avatar-card" wx:for="{{group.items}}" wx:key="id">
+        <view class="avatar-cover">
+          <image class="avatar-picture" src="{{item.image}}" mode="aspectFit" alt="{{item.name}}" />
+        </view>
+        <text class="avatar-name">{{item.name}}</text>
+        <button class="secondary avatar-action" bindtap="saveAvatar" data-action="saveAvatar" data-value="{{item.id}}"
+          disabled="{{savingAvatar !== ''}}" aria-label="{{avatarSaveLabel}}：{{item.name}}">
+          <text class="action-label">{{savingAvatar === item.id ? copy.avatarSaving : avatarSaveLabel}}</text>
+        </button>
+        <view class="avatar-permission" wx:if="{{avatarPermissionDenied === item.id}}" role="status">
+          <text class="avatar-permission-hint">{{copy.avatarPermissionHint}}</text>
+          <button class="secondary avatar-action" bindtap="openAlbumSettings"><text class="action-label">{{copy.avatarOpenSettings}}</text></button>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

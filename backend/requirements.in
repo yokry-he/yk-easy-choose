@@ -1,0 +1,6 @@
+Django>=5.2,<5.3
+gunicorn>=23,<26
+mysqlclient>=2.2.6,<3
+psycopg[binary]>=3.2,<4
+Pillow>=11,<13
+whitenoise>=6.8,<7

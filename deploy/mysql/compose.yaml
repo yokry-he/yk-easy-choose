@@ -1,0 +1,30 @@
+name: yk-easy-choose-db
+services:
+  mysql:
+    image: ${YK_MYSQL_IMAGE:-mysql:8.4}
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: easy_choose
+      MYSQL_USER: easy_choose
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_app
+    secrets:
+      - mysql_root
+      - mysql_app
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: [CMD-SHELL, 'MYSQL_PWD="$$(cat /run/secrets/mysql_app)" mysql --protocol=TCP --host=127.0.0.1 --user=easy_choose --database=easy_choose --execute="SELECT 1" >/dev/null']
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 6
+    logging:
+      driver: local
+secrets:
+  mysql_root:
+    file: ./.secrets/mysql-root
+  mysql_app:
+    file: ./.secrets/mysql-app
+volumes:
+  mysql_data:

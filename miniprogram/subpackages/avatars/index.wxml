@@ -1,0 +1,5 @@
+<view class="screen {{themeClass}}" style="{{themeStyle}}">
+  <view class="shell">
+    <include src="/shared/avatar-gallery.wxml" />
+  </view>
+</view>

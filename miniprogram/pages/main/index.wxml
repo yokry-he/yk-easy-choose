@@ -1,0 +1,691 @@
+<view class="screen {{themeClass}} {{libraryPage ? 'library-screen' : ''}}" style="{{themeStyle}}">
+  <view class="shell {{(detailOpen || recipeOpen || deliveryOpen) ? 'dish-page-shell' : (libraryPage ? 'library-shell' : '')}}">
+    <view class="recipe-page" wx:if="{{recipeOpen}}">
+      <view class="dish-page-toolbar recipe-toolbar">
+        <button class="secondary recommend-back" bindtap="handle" data-action="backRecipe">
+          <image class="ico recommend-back-icon" src="/assets/chevron-right-ink.png" /><text class="action-label">{{recipeBackLabel}}</text>
+        </button>
+        <button wx:if="{{recipeDetail}}" class="text-btn recipe-blacklist" bindtap="handle"
+          data-action="{{recipeDetail.blacklisted ? 'blacklistRemove' : 'blacklistAdd'}}"
+          data-value="{{recipeDetail.id}}" aria-pressed="{{recipeDetail.blacklisted}}">
+          <text class="action-label">{{recipeDetail.blacklisted ? copy.blacklistRemove : copy.blacklistAdd}}</text>
+        </button>
+      </view>
+      <block wx:if="{{recipeDetail}}">
+        <view class="dish-page-hero">
+          <text class="page-title dish-page-title recipe-page-title" role="heading" aria-level="1">{{recipeDetail.name}}{{copy.recipeTitleSuffix}}</text>
+          <text wx:if="{{recipeDetail.blacklisted}}" class="warn">{{copy.blacklistedDish}}</text>
+          <text wx:if="{{recipeDetail.restrictionLabel}}" class="warn">{{copy.currentRestrictionConflict}} · {{recipeDetail.restrictionLabel}}</text>
+          <view class="prep-servings">
+            <text class="dish-section-title">{{copy.recipeServings}}</text>
+            <view class="prep-stepper" role="group" aria-label="{{copy.chooseServings}}">
+              <button class="secondary prep-stepper-button" bindtap="handle" data-action="prepServings" data-value="-1" aria-label="{{copy.decreaseServing}}" disabled="{{!recipeDetail.preparation.canDecrease}}">−</button>
+              <text class="prep-servings-value" aria-live="polite">{{recipeDetail.servings}} {{copy.servingsUnit}}</text>
+              <button class="secondary prep-stepper-button" bindtap="handle" data-action="prepServings" data-value="1" aria-label="{{copy.increaseServing}}" disabled="{{!recipeDetail.preparation.canIncrease}}">＋</button>
+            </view>
+          </view>
+          <image class="dish-detail-photo" mode="aspectFill" src="{{recipeDetail.image}}" alt="{{recipeDetail.name}}{{copy.photoReference}}" />
+          <text class="sub dish-page-credit">{{copy.photoReference}} · {{recipeDetail.photoCredit}} · {{copy.photoCropNote}}</text>
+          <view class="recipe-facts recipe-overview-facts {{recipeDetail.energy === null ? 'recipe-time-only' : ''}}">
+            <view class="recipe-fact"><text class="sub">{{copy.recipeTime}}</text><text class="recipe-value">{{recipeDetail.time}}</text></view>
+            <view class="recipe-fact" wx:if="{{recipeDetail.energy !== null}}"><text class="sub">{{copy.recipeCalories}}</text><text class="recipe-value">{{copy.approximate}} {{recipeDetail.energy}} {{copy.caloriesUnit}}</text></view>
+          </view>
+          <text class="sub">{{recipeDetail.energyNote}}</text>
+          <text wx:if="{{recipeDetail.preparation.largeBatch}}" class="sub">{{copy.recipeLargeBatch}}</text>
+        </view>
+        <view class="dish-page-section recipe-ingredients">
+          <view class="prep-list-header">
+            <view class="prep-list-heading">
+              <text class="dish-section-title" role="heading" aria-level="2">{{copy.prepTitle}}</text>
+              <text class="sub prep-summary" aria-live="polite">{{copy.prepReady}} {{recipeDetail.preparation.readyCount}} / {{recipeDetail.preparation.totalCount}} · {{recipeDetail.preparation.pendingRequired ? recipeDetail.preparation.pendingRequired + ' ' + copy.prepPendingRequired : copy.prepAllRequiredReady}}</text>
+            </view>
+            <button class="chip prep-filter {{recipeDetail.preparation.onlyPending ? 'on' : ''}}" bindtap="handle" data-action="prepFilter" aria-pressed="{{recipeDetail.preparation.onlyPending}}"><text class="action-label">{{copy.prepPendingFilter}}</text></button>
+          </view>
+          <view class="prep-group" wx:for="{{recipeDetail.preparation.groups}}" wx:for-item="group" wx:key="key">
+            <text class="prep-group-title" role="heading" aria-level="3">{{group.title}}</text>
+            <text wx:if="{{group.key === 'seasoning'}}" class="sub">{{copy.prepSeasoningNote}}</text>
+            <view class="recipe-ingredient prep-row" wx:for="{{group.items}}" wx:key="id">
+              <view class="prep-row-main">
+                <button class="prep-check {{item.ready ? 'prep-ready' : ''}}" bindtap="handle" data-action="prepCheck" data-value="{{item.id}}" role="checkbox" aria-checked="{{item.ready}}" disabled="{{item.skipped || item.restrictionBlocked}}">
+                  <text class="prep-check-mark" aria-hidden="true">{{item.ready ? '✓' : ''}}</text>
+                  <view class="prep-item-text">
+                    <text class="prep-item-name">{{item.name}}</text>
+                    <text wx:if="{{item.restrictionLabel}}" class="prep-restriction">{{copy.restrictionBadge}} · {{item.restrictionLabel}}</text>
+                    <text wx:if="{{item.ingredientReviewLabel}}" class="prep-restriction">{{copy.prepRestrictionReview}} · {{item.ingredientReviewLabel}}</text>
+                    <text class="sub prep-item-tags">{{item.required ? copy.prepRequired : copy.prepOptional}}{{item.replacement ? ' · ' + copy.prepReplaceable : ''}}</text>
+                  </view>
+                  <view class="prep-quantity">
+                    <text class="recipe-amount">{{item.skipped ? copy.prepSkipped : item.amountLabel}}</text>
+                    <text wx:if="{{item.review}}" class="sub prep-review">{{copy.prepReview}}</text>
+                  </view>
+                </button>
+                <button wx:if="{{item.optional}}" class="text-btn prep-option" bindtap="handle" data-action="prepSkip" data-value="{{item.id}}"><text class="action-label">{{item.skipped ? copy.prepRestore : copy.prepSkip}}</text></button>
+              </view>
+              <view wx:if="{{item.replacement}}" class="prep-replacement">
+                <text class="sub">{{item.replacementDisabled ? copy.prepReplacementConflict : item.replacement.hint}}</text>
+                <button class="text-btn prep-option" bindtap="handle" data-action="prepReplace" data-value="{{item.id}}" disabled="{{item.replacementDisabled}}"><text class="action-label">{{item.replacementLabel}}</text></button>
+              </view>
+            </view>
+          </view>
+          <text wx:if="{{!recipeDetail.preparation.groups.length}}" class="sub prep-empty">{{copy.prepEmpty}}</text>
+        </view>
+        <view class="dish-page-section recipe-instructions">
+          <text class="dish-section-title" role="heading" aria-level="2">{{copy.recipeSteps}}</text>
+          <view class="recipe-step" wx:for="{{recipeDetail.steps}}" wx:key="title">
+            <text class="recipe-number">{{index + 1}}</text>
+            <view class="recipe-step-copy"><text class="recipe-step-title">{{item.title}}</text><text class="sub">{{item.instructions}}</text></view>
+          </view>
+        </view>
+        <view class="dish-page-section">
+          <text class="dish-section-title" role="heading" aria-level="2">{{copy.recipeCaution}}</text>
+          <text class="sub">{{recipeDetail.caution}}</text>
+          <text class="dish-section-title" role="heading" aria-level="2">{{copy.recipeTips}}</text>
+          <text class="sub">{{recipeDetail.tip}}</text>
+        </view>
+        <view class="dish-page-section">
+          <text class="dish-section-title" role="heading" aria-level="2">{{copy.recipeSources}}</text>
+          <view class="recipe-source-notes" wx:if="{{recipeDetail.source}}">
+            <text class="sub recipe-source-note" wx:if="{{recipeDetail.source.attribution}}">{{copy.recipeAttribution}} · {{recipeDetail.source.attribution}}</text>
+            <text class="sub recipe-source-note" wx:if="{{recipeDetail.source.license}}">{{copy.recipeLicense}} · {{recipeDetail.source.license}}</text>
+            <text class="sub recipe-source-note" wx:if="{{recipeDetail.source.adaptation}}">{{copy.recipeAdaptation}} · {{recipeDetail.source.adaptation}}</text>
+          </view>
+          <view class="recipe-sources">
+            <button class="text-btn" bindtap="handle" data-action="copySource" data-value="{{item.url}}" wx:for="{{recipeDetail.sources}}" wx:key="url"><text class="action-label">{{copy.copySource}}{{item.label}}</text></button>
+          </view>
+        </view>
+        <button wx:if="{{canConfirmMeal}}" class="primary recipe-confirm" bindtap="handle" data-action="confirmMeal" data-value="{{recipeDetail.id}}"><text class="action-label">{{copy.confirmCook}}</text></button>
+      </block>
+      <view wx:if="{{!recipeDetail}}" class="empty">
+        <text class="row-title">{{copy.recipeMissing}}</text>
+      </view>
+    </view>
+    <view class="delivery-page" wx:if="{{deliveryOpen}}">
+      <view class="dish-page-toolbar">
+        <button class="secondary recommend-back" bindtap="handle" data-action="backDelivery">
+          <image class="ico recommend-back-icon" src="/assets/chevron-right-ink.png" /><text class="action-label">{{deliveryBackLabel}}</text>
+        </button>
+      </view>
+      <block wx:if="{{deliveryDish}}">
+        <view class="dish-page-hero">
+          <view class="delivery-dish">
+            <image class="delivery-photo" mode="aspectFill" src="{{deliveryDish.image}}" alt="" />
+            <view class="delivery-dish-copy">
+              <text class="recommend-title delivery-page-title" role="heading" aria-level="1">{{deliveryDish.name}}</text>
+              <text class="sub">{{copy.deliveryIntro}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="dish-page-section delivery-options">
+          <view class="delivery-platforms" role="group" aria-label="{{copy.deliveryPlatforms}}">
+            <button class="chip {{item.on ? 'on' : ''}}" bindtap="handle" data-action="platform" data-value="{{item.id}}" wx:for="{{deliveryPlatforms}}" wx:key="id" aria-pressed="{{item.on}}"><text class="action-label">{{item.label}}</text></button>
+          </view>
+          <block wx:if="{{showNearby}}">
+            <text wx:if="{{nearbyShops.length}}" class="sub">{{copy.nearbyDemoNote}}</text>
+            <view class="delivery-list">
+              <view class="shop-row" wx:for="{{nearbyShops}}" wx:key="name">
+                <view class="grow">
+                  <text class="row-title">{{item.name}}</text>
+                  <text class="sub">{{copy.nearbyMatchingDish}} · {{deliveryDish.name}}</text>
+                </view>
+                <text class="shop-distance">{{item.distance}}</text>
+              </view>
+              <text wx:if="{{!nearbyShops.length}}" class="empty">{{copy.nearbyEmpty}}</text>
+            </view>
+          </block>
+          <block wx:if="{{!showNearby}}">
+            <text wx:if="{{deliveryShops.length}}" class="sub" aria-live="polite">{{deliveryLabel}} · {{deliveryShops.length}} {{copy.deliveryMatches}}「{{deliveryDish.name}}」</text>
+            <view class="delivery-list" wx:if="{{deliveryShops.length}}">
+              <view class="delivery-shop" wx:for="{{deliveryShops}}" wx:key="name">
+                <view class="grow">
+                  <text class="row-title">{{item.name}}</text>
+                  <text class="sub">¥{{item.price}} · {{copy.approximate}} {{item.minutes}} {{copy.deliveryMinutes}}</text>
+                </view>
+                <button class="mini delivery-link" bindtap="handle" data-action="demoStore" data-value="{{item.name}}" aria-label="{{copy.deliveryGo}}{{deliveryLabel}}{{copy.viewAction}}{{item.name}}"><text class="action-label">{{copy.deliveryGo}}{{deliveryLabel}}</text></button>
+              </view>
+            </view>
+            <button wx:if="{{!deliveryShops.length}}" class="secondary delivery-search" bindtap="handle" data-action="copy" data-value="{{deliveryDish.name}}">
+              <text class="action-label">{{copy.deliveryCopySearch}}</text>
+            </button>
+          </block>
+          <text class="delivery-notice" wx:if="{{deliveryNotice}}" role="status">{{deliveryNotice}}</text>
+        </view>
+        <button wx:if="{{canConfirmMeal}}" class="primary delivery-confirm" bindtap="handle" data-action="confirmMeal" data-value="{{deliveryDish.id}}"><text class="action-label">{{copy.confirmDelivery}}</text></button>
+      </block>
+      <view wx:if="{{!deliveryDish}}" class="empty">
+        <text class="row-title">{{deliveryBlocked ? deliveryWarning : copy.deliveryMissing}}</text>
+      </view>
+    </view>
+    <view class="dish-page" wx:if="{{(recipeOpen || deliveryOpen) ? false : detailOpen}}">
+      <view class="dish-page-toolbar">
+        <button class="secondary recommend-back" bindtap="handle" data-action="backDetail">
+          <image class="ico recommend-back-icon" src="/assets/chevron-right-ink.png" /><text class="action-label">{{detailBackLabel}}</text>
+        </button>
+      </view>
+      <block wx:if="{{detail}}">
+        <view class="dish-page-hero">
+          <image class="dish-detail-photo" mode="aspectFill" src="{{detail.image}}" alt="{{detail.name}}" />
+          <text class="sub dish-page-credit">{{detail.photoCredit}}</text>
+          <text class="page-title dish-page-title" role="heading" aria-level="1">{{detail.name}}</text>
+          <text class="sub">{{detail.tasteLabel}}</text>
+          <text class="dish-detail-description">{{detail.description}}</text>
+        </view>
+        <view class="dish-page-section">
+          <view class="dish-page-facts">
+            <view class="dish-detail-fact"><text class="sub">{{copy.detailType}}</text><text class="row-title">{{detail.typeLabel}}</text></view>
+            <view class="dish-detail-fact"><text class="sub">{{copy.cuisine}}</text><text class="row-title">{{detail.cuisine}}</text></view>
+            <view class="dish-detail-fact"><text class="sub">{{copy.detailMeals}}</text><text class="row-title">{{detail.mealsLabel}}</text></view>
+          </view>
+          <view class="dish-page-ingredients">
+            <text class="dish-section-title">{{copy.detailIngredients}}</text>
+            <view class="dish-ingredient-list">
+              <text wx:for="{{detail.parts}}" wx:key="*this" class="dish-ingredient">{{item}}</text>
+            </view>
+            <text wx:if="{{detailRestrictions}}" class="sub">{{copy.detailRestrictions}} · {{detailRestrictions}}</text>
+            <text wx:if="{{detail.blocked}}" class="warn">{{detail.warning}}</text>
+          </view>
+        </view>
+        <view class="dish-page-section dish-page-recipe">
+          <text class="dish-section-title">{{copy.detailRecipeIntro}}</text>
+          <view wx:if="{{detailRecipe}}" class="recipe-facts {{detailRecipe.energy === null ? 'detail-no-energy' : ''}}">
+            <view class="recipe-fact"><text class="sub">{{copy.detailTime}}</text><text class="recipe-value">{{detailRecipe.time}}</text></view>
+            <view class="recipe-fact"><text class="sub">{{copy.detailServings}}</text><text class="recipe-value">{{detailRecipe.servings}} {{copy.servingsUnit}}</text></view>
+            <view class="recipe-fact" wx:if="{{detailRecipe.energy !== null}}"><text class="sub">{{copy.detailCalories}}</text><text class="recipe-value">{{copy.approximate}} {{detailRecipe.energy}} {{copy.caloriesUnit}}</text></view>
+          </view>
+          <button wx:if="{{detailRecipe}}" class="secondary dish-page-recipe-link" bindtap="handle" data-action="recipe" data-value="{{detail.id}}">
+            <text class="grow">{{copy.detailOpenRecipe}}</text><image class="ico" src="/assets/chevron-right-ink.png" />
+          </button>
+          <text wx:if="{{!detailRecipe}}" class="sub">{{copy.detailRecipeEmpty}}</text>
+        </view>
+        <view class="dish-page-actions">
+          <view class="recommend-actions">
+            <button wx:if="{{!resultMode}}" class="primary" bindtap="handle" data-action="openDishResult" data-value="{{detail.id}}" disabled="{{detail.blocked}}"><text class="action-label">{{copy.detailConsider}}</text></button>
+            <button wx:if="{{resultMode}}" class="primary" bindtap="handle" data-action="delivery" data-value="{{detail.id}}" disabled="{{detail.blocked}}"><text class="action-label">{{copy.orderDelivery}}</text></button>
+            <button class="secondary" bindtap="handle" data-action="save" data-value="{{detail.id}}" disabled="{{detail.cannotSave}}"><text class="action-label">{{detail.saveLabel}}</text></button>
+          </view>
+          <view class="dish-result-tools">
+            <button wx:if="{{!resultMode}}" class="text-btn" bindtap="handle" data-action="delivery" data-value="{{detail.id}}" disabled="{{detail.blocked}}"><text class="action-label">{{copy.orderDelivery}}</text></button>
+            <button class="text-btn" bindtap="handle" data-action="copy" data-value="{{detail.name}}"><text class="action-label">{{copy.copyDish}}</text></button>
+            <button class="text-btn" bindtap="handle" data-action="{{detail.blacklisted ? 'blacklistRemove' : 'blacklistAdd'}}"
+              data-value="{{detail.id}}" aria-pressed="{{detail.blacklisted}}">
+              <text class="action-label">{{detail.blacklisted ? copy.blacklistRemove : copy.blacklistAdd}}</text>
+            </button>
+          </view>
+        </view>
+      </block>
+      <view wx:if="{{!detail}}" class="empty"><text class="row-title">{{copy.detailMissing}}</text></view>
+    </view>
+    <block wx:if="{{(recipeOpen || deliveryOpen) ? false : !detailOpen}}">
+    <view class="brandbar" wx:if="{{!resultMode}}">
+      <view class="brand">
+        <image class="brand-icon" src="/assets/wechat-avatar-144.png" mode="aspectFit" alt="" />
+        <text class="brand-label" role="heading" aria-level="1">{{copy.brand}} - {{nav[tab].name}}</text>
+      </view>
+    </view>
+    <block wx:if="{{tab === 0}}">
+      <view class="home-card-stack">
+        <view class="taste-entry" wx:if="{{!resultMode}}">
+          <view wx:if="{{!result}}" class="home-banner" role="group" aria-label="{{copy.homeBannerLabel}}">
+            <view class="recommend-stage home-banner-stage" data-carousel="home" bindtouchstart="startCarouselSwipe" bindtouchend="endCarouselSwipe" bindtouchcancel="cancelCarouselSwipe">
+              <view class="recommend-depth">
+                <image wx:for="{{homeBannerSlides}}" wx:key="id" class="recommend-photo recommend-{{item.position}}"
+                  mode="aspectFill" src="{{item.src}}" alt="{{item.alt}}" aria-label="{{item.alt}}" aria-hidden="{{!item.active}}" data-slot="{{item.id}}" />
+              </view>
+              <button class="recommend-edge recommend-prev" bindtap="handle" data-action="homeBannerStep" data-value="-1" aria-label="{{copy.homeBannerPrevious}}：{{homeBannerPrev}}"></button>
+              <button class="recommend-edge recommend-next" bindtap="handle" data-action="homeBannerStep" data-value="1" aria-label="{{copy.homeBannerNext}}：{{homeBannerNext}}"></button>
+            </view>
+          </view>
+          <view class="taste-body">
+            <view class="line taste-title-row">
+              <view class="taste-copy">
+                <text class="taste-heading {{result ? '' : 'taste-heading-large'}}">{{result ? copy.homeAlternateTitle : copy.homeTitle}}</text>
+                <text class="taste-note">{{copy.homeHint}}</text>
+              </view>
+              <button class="text-btn random-link" bindtap="handle" data-action="openRandomResult">{{copy.homeRandom}}</button>
+            </view>
+            <view class="taste-options" role="group" aria-label="{{copy.chooseTaste}}">
+              <button class="chip {{item.on ? 'on' : ''}}" bindtap="handle" data-action="recommendTaste" data-value="{{item.value}}" wx:for="{{recommendTastes}}" wx:key="value" aria-pressed="{{item.on}}">{{item.label}}</button>
+            </view>
+            <view class="type-picker">
+              <view class="type-picker-header">
+                <text class="heading type-picker-heading">{{copy.foodTypes}}</text>
+                <view class="type-picker-actions">
+                  <view class="tabs type-mode" role="group" aria-label="{{copy.chooseTypeMode}}">
+                    <button class="segment {{multiType ? '' : 'selected'}}" bindtap="handle" data-action="setTypeMode" data-value="single" aria-pressed="{{!multiType}}">{{copy.single}}</button>
+                    <button class="segment {{multiType ? 'selected' : ''}}" bindtap="handle" data-action="setTypeMode" data-value="multi" aria-pressed="{{multiType}}">{{copy.multiple}}</button>
+                  </view>
+                  <button class="quiet type-reset" bindtap="handle" data-action="selectType" data-value="any" aria-pressed="{{allTypes}}">{{copy.unlimited}}</button>
+                </view>
+              </view>
+              <view class="category-grid" role="group" aria-label="{{copy.chooseType}}">
+                <button class="category {{item.on ? 'category-on' : ''}}" bindtap="handle" data-action="selectType" data-value="{{item.value}}" wx:for="{{groupOptions}}" wx:key="value" aria-pressed="{{item.on}}">
+                  <image class="category-icon" src="{{item.img}}" alt="" />
+                  <text class="category-label">{{item.label}}</text>
+                </button>
+              </view>
+              <view class="category-children" wx:if="{{typeSections.length}}" role="group" aria-label="{{copy.foodSubtypes}}">
+                <view class="category-child-row" wx:for="{{typeSections}}" wx:for-item="category" wx:key="value" role="group" aria-label="{{category.label}}">
+                  <text class="category-child-label">{{category.label}}</text>
+                  <view class="chips">
+                    <button class="chip {{item.on ? 'on category-on' : ''}}" bindtap="handle" data-action="selectType" data-value="{{item.value}}" wx:for="{{category.items}}" wx:key="value" aria-pressed="{{item.on}}">{{item.label}}</button>
+                  </view>
+                </view>
+              </view>
+              <button class="text-btn type-expand" bindtap="handle" data-action="toggleTypes" aria-expanded="{{typesExpanded}}">
+                <text>{{typesExpanded ? copy.collapseTypes : copy.expandTypes}}</text>
+                <text wx:if="{{collapsedTypeCount}}" class="type-hidden-count">· {{copy.moreSelected}} {{collapsedTypeCount}} {{copy.itemsUnit}}</text>
+                <image class="ico type-chevron {{typesExpanded ? 'type-chevron-up' : ''}}" src="/assets/chevron-right-ink.png" alt="" />
+              </button>
+            </view>
+            <button class="primary taste-confirm" bindtap="handle" data-action="confirmRecommend">{{copy.homeConfirm}}</button>
+          </view>
+        </view>
+        <view class="recommend-intro" wx:if="{{resultMode}}">
+          <view class="line recommend-toolbar">
+            <button class="secondary recommend-back" bindtap="handle" data-action="backRecommend">
+              <image class="ico recommend-back-icon" src="/assets/chevron-right-ink.png" /><text class="action-label">{{resultBackLabel}}</text>
+            </button>
+          </view>
+          <view>
+            <text class="page-title recommend-page-title">{{mealChoice ? copy.resultChosen : (editingMeal ? copy.resultEdit : copy.resultTitle)}}</text>
+            <text wx:if="{{mealChoice}}" class="sub">{{copy.resultRecorded}} · {{mealChoice.label}}</text>
+            <text class="sub" wx:if="{{mealChoice ? false : (resultMode === 'random' || resultMode === 'recommend')}}">{{copy.resultFilters}} · {{mealFiltersLabel}}</text>
+          </view>
+        </view>
+        <view class="recommend-deck" wx:if="{{resultDish}}">
+          <view class="recommend-stage {{recommendPrev ? '' : 'recommend-single'}}" bindtouchstart="startCarouselSwipe" bindtouchend="endCarouselSwipe" bindtouchcancel="cancelCarouselSwipe" aria-label="{{copy.resultPhotos}}">
+            <view class="recommend-depth">
+              <image class="recommend-photo recommend-{{item.side}}" mode="aspectFill" src="{{item.image}}" alt="{{item.name}}" aria-hidden="{{!item.active}}" data-slot="{{item.key}}" wx:for="{{recommendPhotos}}" wx:key="key" />
+            </view>
+            <button class="dish-cover-open" bindtap="handle" data-action="resultDetail" data-value="{{resultDish.id}}" aria-label="{{copy.viewAction}}{{resultDish.name}}{{copy.resultDetailSuffix}}"></button>
+            <button class="recommend-edge recommend-prev" wx:if="{{recommendPrev}}" bindtap="handle" data-action="recommendStep" data-value="-1" aria-label="{{copy.previousDish}}：{{recommendPrev}}"></button>
+            <button class="recommend-edge recommend-next" wx:if="{{recommendNext}}" bindtap="handle" data-action="recommendStep" data-value="1" aria-label="{{copy.nextDish}}：{{recommendNext}}"></button>
+          </view>
+          <view class="recommend-summary" aria-live="polite">
+            <button class="dish-name-open" bindtap="handle" data-action="detail" data-value="{{resultDish.id}}">
+              <text class="recommend-title">{{resultDish.name}}</text>
+              <text class="dish-detail-link">{{copy.resultDetail}}</text>
+            </button>
+            <text class="sub dish-result-tags">{{resultDish.tags}}</text>
+            <text class="sub dish-result-description" wx:if="{{resultDish.description}}">{{resultDish.description}}</text>
+          </view>
+          <text wx:if="{{resultDish.blocked}}" class="warn">{{resultDish.warning}}</text>
+          <view class="dish-result-controls">
+            <block wx:if="{{mealChoice}}">
+              <view class="recommend-actions">
+                <button class="primary" bindtap="handle" data-action="{{mealChoice.method === 'cook' ? 'recipe' : 'delivery'}}" data-value="{{resultDish.id}}" disabled="{{resultDish.blocked}}"><text class="action-label">{{mealChoice.method === 'cook' ? copy.resultResumeRecipe : copy.resultResumeDelivery}}</text></button>
+                <button class="secondary" bindtap="handle" data-action="homeFromResult"><text class="action-label">{{copy.resultHome}}</text></button>
+              </view>
+              <view class="dish-result-tools">
+                <button class="text-btn" bindtap="handle" data-action="editMeal"><text class="action-label">{{copy.resultEdit}}</text></button>
+              </view>
+            </block>
+            <block wx:if="{{!mealChoice}}">
+              <view class="recommend-actions">
+                <button wx:if="{{resultDish.hasRecipe}}" class="secondary" bindtap="handle" data-action="recipe" data-value="{{resultDish.id}}"><text class="action-label">{{copy.cook}}</text></button>
+                <button wx:if="{{!resultDish.hasRecipe}}" class="secondary" bindtap="handle" data-action="drawCookable" disabled="{{!cookAlternative}}"><text class="action-label">{{cookAlternative ? copy.resultCookAlternative : copy.resultRecipeEmpty}}</text></button>
+                <button class="primary order-action" bindtap="handle" data-action="delivery" data-value="{{resultDish.id}}"><text class="action-label">{{copy.orderDelivery}}</text></button>
+              </view>
+              <view class="dish-result-tools">
+                <button wx:if="{{recommendNext}}" class="text-btn" bindtap="handle" data-action="recommendStep" data-value="1"><text class="action-label">{{copy.nextChoice}}</text></button>
+                <button wx:if="{{result ? poolCount : false}}" class="text-btn" bindtap="handle" data-action="{{remaining ? 'draw' : 'again'}}" data-value="{{sourceSaved ? 'saved' : 'all'}}" disabled="{{remaining ? false : poolCount === 1}}"><text class="action-label">{{remaining ? copy.nextChoice : (poolCount === 1 ? copy.onlyResult : copy.restartChoices)}}</text></button>
+                <button class="text-btn" bindtap="handle" data-action="nearby" data-value="{{resultDish.id}}"><text class="action-label">{{copy.findNearby}}</text></button>
+                <button class="text-btn" bindtap="handle" data-action="save" data-value="{{resultDish.id}}"><text class="action-label">{{resultDish.saved ? '✓ ' + copy.savedToList : '＋ ' + copy.addToList}}</text></button>
+              </view>
+            </block>
+          </view>
+        </view>
+        <view class="empty" wx:if="{{recommendEmpty}}">
+          <text class="row-title">{{randomPoolCount ? copy.resultNoRecipe : copy.resultEmpty}}</text>
+          <text wx:if="{{!randomPoolCount}}" class="sub">{{copy.resultAdjustHint}}</text>
+          <button wx:if="{{randomPoolCount}}" class="secondary" bindtap="handle" data-action="draw" data-value="all"><text class="action-label">{{copy.resultRandomWithFilters}}</text></button>
+        </view>
+        <view class="empty" wx:if="{{randomEmpty}}">
+          <text class="row-title">{{copy.resultEmpty}}</text>
+          <text class="sub">{{copy.randomEmptyHint}}</text>
+          <button wx:if="{{poolCount}}" class="secondary" bindtap="handle" data-action="draw" data-value="{{sourceSaved ? 'saved' : 'all'}}"><text class="action-label">{{copy.drawAgain}}</text></button>
+        </view>
+        <text class="notice" wx:if="{{notice}}">{{notice}}</text>
+        <button wx:if="{{editingMeal}}" class="text-btn cancel-meal-edit" bindtap="handle" data-action="cancelMealEdit"><text class="action-label">{{copy.cancelEdit}}</text></button>
+      </view>
+    </block>
+    <block wx:if="{{tab === 1}}">
+      <view class="searchbar">
+        <image class="ico" src="/assets/search-ink.png" />
+        <input class="search" placeholder-class="theme-placeholder" placeholder="{{copy.libraryPlaceholder}}" value="{{query}}" bindinput="search"/>
+      </view>
+      <view class="list-pane library-results">
+        <view class="section-head library-heading">
+          <text class="heading">{{copy.libraryHeading}} · {{libraryCount}}</text>
+          <view class="library-controls">
+            <button class="quiet library-likes-toggle {{libraryLikesOnly ? 'library-like-on' : ''}}" bindtap="handle"
+              data-action="libraryToggleLikes" aria-pressed="{{libraryLikesOnly}}">
+              <text class="action-label">{{copy.libraryLikesOnly}}</text>
+            </button>
+            <button class="quiet" bindtap="handle" data-action="sheet" data-value="libFilters">
+              <text class="action-label">{{copy.libraryFilter}}</text>
+              <image class="ico" src="/assets/sliders-horizontal-ink.png" />
+            </button>
+          </view>
+        </view>
+        <view class="tabs library-layout" role="group" aria-label="{{copy.libraryLayout}}">
+          <button class="segment {{libraryLayout === 'list' ? 'selected' : ''}}" bindtap="handle" data-action="libraryLayout" data-value="list"
+            aria-pressed="{{libraryLayout === 'list'}}"><text class="action-label">{{copy.libraryLayoutList}}</text></button>
+          <button class="segment {{libraryLayout === 'cards' ? 'selected' : ''}}" bindtap="handle" data-action="libraryLayout" data-value="cards"
+            aria-pressed="{{libraryLayout === 'cards'}}"><text class="action-label">{{copy.libraryLayoutCards}}</text></button>
+        </view>
+        <scroll-view class="library-scroll" scroll-y="true" lower-threshold="120" bindscrolltolower="loadMoreLibrary"
+          scroll-into-view="{{libraryScrollAnchor}}" role="region" aria-label="{{copy.libraryHeading}}" tabindex="0">
+          <view id="library-start-a"></view><view id="library-start-b"></view>
+          <view class="food-list {{libraryLayout === 'cards' ? 'library-cards' : ''}}" wx:if="{{library.length}}">
+            <view class="food-row {{libraryLayout === 'cards' ? 'library-card' : ''}}" wx:for="{{library}}" wx:key="id">
+              <button class="library-thumbnail-button" bindtap="handle" data-action="previewLibraryPhoto" data-value="{{item.id}}"
+                disabled="{{item.image === item.icon}}" aria-label="{{copy.libraryPreviewPhoto}}：{{item.name}}">
+                <image class="library-thumbnail {{item.image === item.icon ? 'library-thumbnail-fallback' : ''}}" src="{{item.image}}" mode="aspectFill" lazy-load="true" alt=""
+                  binderror="libraryImageError" data-index="{{index}}" data-id="{{item.id}}" data-fallback="{{item.icon}}" />
+              </button>
+              <button class="row-main" bindtap="handle" data-action="detail" data-value="{{item.id}}">
+                <view class="row-copy">
+                  <text class="row-title">{{item.name}}</text>
+                  <text class="sub">{{item.tags}}</text>
+                  <text wx:if="{{libraryLayout === 'cards'}}" class="library-card-description">{{item.description}}</text>
+                  <text wx:if="{{item.blocked}}" class="warn">{{item.warning}}</text>
+                </view>
+              </button>
+              <button class="quiet library-like-button {{item.liked ? 'library-like-on' : ''}}" bindtap="handle" data-action="libraryLike"
+                data-value="{{item.id}}" aria-label="{{(item.liked ? copy.libraryLikeRemove : copy.libraryLikeAdd) + '：' + item.name}}" aria-pressed="{{item.liked}}">
+                <image class="ico library-like-icon" src="/assets/heart-ink.png" alt="" />
+              </button>
+              <button class="mini" bindtap="handle" data-action="save" data-value="{{item.id}}">
+                <text class="action-label">{{item.saved ? copy.libraryAdded : copy.libraryAdd}}</text>
+              </button>
+            </view>
+          </view>
+          <view wx:if="{{libraryMore}}" class="library-more {{libraryLoading ? 'library-more-loading' : ''}}" role="status">
+            <text class="library-loading-label" hidden="{{!libraryLoading}}">{{copy.libraryLoading}}</text>
+          </view>
+          <view wx:if="{{!libraryCount}}" class="empty">{{libraryLikesOnly ? copy.libraryLikesEmpty : copy.libraryEmpty}}</view>
+        </scroll-view>
+      </view>
+    </block>
+    <block wx:if="{{tab === 2}}">
+      <view class="list-pane">
+        <view class="tabs">
+          <button class="segment {{section === '清单' ? 'selected' : ''}}" bindtap="handle" data-action="section" data-value="清单" aria-pressed="{{section === '清单'}}">
+            <text class="action-label">{{copy.savedTab}} {{saved.length}}</text>
+          </button>
+          <button class="segment {{section === '历史' ? 'selected' : ''}}" bindtap="handle" data-action="section" data-value="历史" aria-pressed="{{section === '历史'}}">
+            <text class="action-label">{{copy.historyTab}} {{history.length}}</text>
+          </button>
+          <button class="segment {{section === '黑名单' ? 'selected' : ''}}" bindtap="handle" data-action="section" data-value="黑名单" aria-pressed="{{section === '黑名单'}}">
+            <text class="action-label">{{copy.blacklistTab}} {{blacklist.length}}</text>
+          </button>
+        </view>
+        <block wx:if="{{section === '清单'}}">
+          <view wx:if="{{saved.length}}" class="list-action">
+            <button class="primary" bindtap="handle" data-action="openSavedResult" disabled="{{!canDrawSaved}}">
+              <image class="ico saved-draw-icon" src="/assets/dices-white.png" alt="" />{{copy.savedDraw}}</button>
+          </view>
+          <view class="food-list" wx:if="{{saved.length}}">
+            <view class="food-row" wx:for="{{saved}}" wx:key="id">
+              <button class="row-main" bindtap="handle" data-action="detail" data-value="{{item.id}}" >
+                <image class="food-icon" src="{{item.icon}}"/>
+                <view class="row-copy">
+                  <text class="row-title">{{item.name}}</text>
+                  <text class="sub">{{item.tags}}</text>
+                  <text wx:if="{{item.blocked}}" class="warn">{{item.warning}}</text>
+                </view>
+              </button>
+              <button class="mini" bindtap="handle" data-action="save" data-value="{{item.id}}">
+                <text class="action-label">{{copy.savedRemove}}</text>
+              </button>
+            </view>
+          </view>
+          <view wx:if="{{!saved.length}}" class="empty">
+            <image class="empty-icon" src="/assets/bookmark-ink.png" />
+            <text class="row-title">{{copy.savedEmpty}}</text>
+            <text class="sub">{{copy.savedHint}}</text>
+            <button class="secondary" bindtap="handle" data-action="nav" data-value="1" >{{copy.savedGoLibrary}}</button>
+          </view>
+        </block>
+        <block wx:if="{{section === '历史'}}">
+          <view class="food-list" wx:if="{{history.length}}">
+            <view class="food-row" wx:for="{{history}}" wx:key="key">
+              <button class="row-main" bindtap="handle" data-action="detail" data-value="{{item.id}}" >
+                <image class="food-icon" src="{{item.icon}}"/>
+                <view class="row-copy">
+                  <text class="row-title">{{item.name}}</text>
+                  <text class="sub">{{item.when}} · {{item.status}}</text>
+                  <text wx:if="{{item.blocked}}" class="warn">{{item.warning}}</text>
+                </view>
+              </button>
+              <button class="mini history-repeat" bindtap="handle" data-action="openDishResult" data-value="{{item.id}}" disabled="{{item.blocked}}">
+                <text class="action-label">{{copy.historyRepeat}}</text>
+              </button>
+              <button class="mini history-delete" bindtap="handle" data-action="deleteEntry" data-value="{{item.key}}" aria-label="{{copy.historyDeletePrefix}}{{item.name}}{{copy.historyDeleteSuffix}}">
+                <image class="ico" src="/assets/x-ink.png" />
+              </button>
+            </view>
+          </view>
+          <view wx:if="{{!history.length}}" class="empty">
+            <text class="row-title">{{copy.historyEmpty}}</text>
+            <button class="secondary" bindtap="handle" data-action="nav" data-value="0" >{{copy.historyGoHome}}</button>
+          </view>
+        </block>
+        <block wx:if="{{section === '黑名单'}}">
+          <view class="food-list" wx:if="{{blacklist.length}}">
+            <view class="food-row" wx:for="{{blacklist}}" wx:key="id">
+              <button class="row-main" bindtap="handle" data-action="detail" data-value="{{item.id}}" disabled="{{!item.available}}">
+                <image class="food-icon" src="{{item.icon}}" alt="" />
+                <view class="row-copy">
+                  <text class="row-title">{{item.name}}</text>
+                  <text class="sub">{{item.tags}}</text>
+                </view>
+              </button>
+              <button class="mini" bindtap="handle" data-action="blacklistRemove" data-value="{{item.id}}">
+                <text class="action-label">{{copy.blacklistRemove}}</text>
+              </button>
+            </view>
+          </view>
+          <view wx:if="{{!blacklist.length}}" class="empty">
+            <text class="row-title">{{copy.blacklistEmpty}}</text>
+            <text class="sub">{{copy.blacklistHint}}</text>
+          </view>
+        </block>
+      </view>
+    </block>
+    <block wx:if="{{tab === 3}}">
+      <view class="profile-card">
+        <view class="profile-banner" aria-hidden="true">
+          <image class="profile-banner-art" src="/assets/profile-banner.jpg" mode="aspectFill" alt="" />
+          <view class="profile-banner-wash"></view>
+        </view>
+        <button class="profile-avatar-button" bindtap="handle" data-action="sheet" data-value="profileAvatar" aria-label="{{copy.profileAvatarTitle}}">
+          <image class="profile-avatar" src="{{profileAvatarImage}}" mode="aspectFill" alt="" />
+          <image class="profile-avatar-chevron" src="/assets/chevron-right-ink.png" mode="aspectFit" alt="" />
+        </button>
+        <view class="profile-copy">
+          <text class="profile-title">{{copy.profileHeading}}</text>
+          <text class="profile-note">{{excludedCount}} {{copy.profileRestrictions}}</text>
+        </view>
+      </view>
+      <view class="settings setting-stack">
+        <view class="theme-panel">
+          <text class="heading theme-heading" role="heading" aria-level="2">{{copy.sheetTheme}}</text>
+          <text class="sub theme-hint">{{copy.themeHint}}</text>
+          <view class="theme-options" role="group" aria-label="{{copy.sheetTheme}}">
+            <button class="theme-option {{item.on ? 'theme-option-current' : ''}}" bindtap="handle" data-action="theme"
+              data-value="{{item.key}}" wx:for="{{themeOptions}}" wx:key="key" aria-pressed="{{item.on}}">
+              <view class="theme-swatch" aria-hidden="true">
+                <view class="theme-swatch-color" wx:for="{{item.colors}}" wx:for-item="color" wx:key="*this" style="background-color:{{color}}"></view>
+              </view>
+              <text class="theme-option-label">{{item.label}}</text>
+              <text wx:if="{{item.on}}" class="theme-option-check" aria-hidden="true">✓</text>
+            </button>
+          </view>
+        </view>
+        <button class="setting-row" bindtap="handle" data-action="sheet" data-value="{{item.key}}" wx:for="{{settings}}" wx:key="key">
+          <image class="ico" src="{{item.img}}"/>
+          <text class="grow">{{item.title}}</text>
+          <text class="sub">{{item.summary}}</text>
+          <image class="ico" src="/assets/chevron-right-ink.png" />
+        </button>
+      </view>
+    </block>
+    </block>
+  </view>
+  <view class="nav {{sheet ? 'library-nav-hidden' : ''}}" wx:if="{{(recipeOpen || detailOpen || deliveryOpen || resultMode) ? false : (!sheet || libraryPage)}}"
+    aria-hidden="{{!!sheet}}">
+    <button class="nav-link {{item.active ? 'active' : ''}}" bindtap="handle" data-action="nav" data-value="{{item.id}}" wx:for="{{nav}}" wx:key="id">
+      <image class="nav-icon" src="{{item.img}}"/>
+      <text class="nav-label">{{item.name}}</text>
+    </button>
+  </view>
+  <view wx:if="{{sheet}}" class="overlay" bindtap="handle" data-action="close">
+    <view class="dialog {{libraryPhoto ? 'library-photo-dialog' : ''}}" catchtap="noop" data-sheet="{{sheet}}">
+      <view class="handle">
+      </view>
+      <view class="sheet-header">
+        <text class="sheet-title">{{sheetTitle}}</text>
+        <button class="dismiss" bindtap="handle" data-action="close" data-value="" aria-label="{{copy.close}}">
+          <image class="ico" src="/assets/x-ink.png" />
+        </button>
+      </view>
+      <view wx:if="{{libraryPhoto}}" class="sheet-scroll library-photo-viewport">
+        <image class="library-photo" src="{{libraryPhoto.image}}" mode="aspectFit" alt="{{libraryPhoto.name}}" />
+      </view>
+      <scroll-view wx:if="{{!libraryPhoto}}" class="sheet-scroll" scroll-y="true">
+        <view class="profile-avatar-options" wx:if="{{sheet === 'profileAvatar'}}">
+          <button class="profile-avatar-option {{item.on ? 'profile-avatar-option-current' : ''}}" bindtap="handle" data-action="selectProfileAvatar" data-value="{{item.id}}" wx:for="{{profileAvatarOptions}}" wx:key="id" aria-pressed="{{item.on}}">
+            <image class="profile-avatar-choice" src="{{item.image}}" mode="aspectFill" alt="" />
+            <text class="profile-avatar-label">{{item.label}}</text>
+            <text class="profile-avatar-check" wx:if="{{item.on}}" aria-hidden="true">✓</text>
+          </button>
+        </view>
+        <block wx:if="{{sheet === 'libFilters'}}">
+          <view class="optgroup">
+            <text class="optlabel">{{copy.foodTypes}}</text>
+            <view class="chips">
+              <button class="chip {{item.on ? 'on' : ''}}" bindtap="handle" data-action="libType" data-value="{{item.value}}" wx:for="{{libTypes}}" wx:key="value" aria-pressed="{{item.on}}">{{item.label}}</button>
+            </view>
+            <view class="category-children" wx:if="{{libTypeSections.length}}" role="group" aria-label="{{copy.foodSubtypes}}">
+              <view class="category-child-row" wx:for="{{libTypeSections}}" wx:for-item="category" wx:key="value" role="group" aria-label="{{category.label}}">
+                <text class="category-child-label">{{category.label}}</text>
+                <view class="chips">
+                  <button class="chip {{item.on ? 'on' : ''}}" bindtap="handle" data-action="libType" data-value="{{item.value}}" wx:for="{{category.items}}" wx:key="value" aria-pressed="{{item.on}}">{{item.label}}</button>
+                </view>
+              </view>
+            </view>
+          </view>
+          <view class="optgroup">
+            <text class="optlabel">{{copy.cuisine}}</text>
+            <view class="chips">
+              <button class="chip {{item.on ? 'on' : ''}}" bindtap="handle" data-action="libCuisine" data-value="{{item.value}}" wx:for="{{libCuisines}}" wx:key="value" aria-pressed="{{item.on}}">{{item.value}}</button>
+            </view>
+          </view>
+          <view class="optgroup">
+            <text class="optlabel">{{copy.taste}}</text>
+            <view class="chips">
+              <button class="chip {{item.on ? 'on' : ''}}" bindtap="handle" data-action="libFlavor" data-value="{{item.value}}" wx:for="{{libFlavors}}" wx:key="value" aria-pressed="{{item.on}}">{{item.label}}</button>
+            </view>
+          </view>
+        </block>
+        <block wx:if="{{sheet === 'exclude'}}">
+          <text class="sheet-note">{{copy.restrictionHint}}</text>
+          <view class="optgroup custom-restriction-form">
+            <text class="optlabel">{{copy.customRestrictions}}</text>
+            <view class="custom-restriction-entry">
+              <input class="custom-restriction-input" placeholder-class="theme-placeholder" aria-label="{{copy.customRestrictionPlaceholder}}"
+                placeholder="{{copy.customRestrictionPlaceholder}}" value="{{customRestrictionDraft}}" maxlength="{{customRestrictionMaxLength}}"
+                bindinput="inputCustomRestriction" bindconfirm="confirmCustomRestriction" confirm-type="done" />
+              <button class="secondary custom-restriction-add" bindtap="handle" data-action="addCustomRestriction">
+                <text class="action-label">{{copy.customRestrictionAdd}}</text>
+              </button>
+            </view>
+            <picker class="custom-restriction-category" mode="selector" range="{{restrictionCategoryOptions}}" range-key="title"
+              value="{{customRestrictionCategoryIndex}}" bindchange="changeRestrictionCategory"
+              aria-label="{{copy.customRestrictionCategory}} · {{customRestrictionCategoryTitle}}">
+              <view class="custom-restriction-category-label">
+                <text class="custom-restriction-name">{{copy.customRestrictionCategory}} · {{customRestrictionCategoryTitle}}</text>
+                <image class="ico custom-restriction-chevron" src="/assets/chevron-right-ink.png" alt="" />
+              </view>
+            </picker>
+          </view>
+          <view class="optgroup" wx:for="{{excludeGroups}}" wx:for-item="group" wx:key="key" data-restriction-category="{{group.key}}">
+            <text class="optlabel">{{group.title}}</text>
+            <view wx:if="{{group.items.length}}" class="chips" role="group" aria-label="{{group.title}}">
+              <button class="chip {{item.on ? 'on' : ''}}" bindtap="handle" data-action="exclude" data-value="{{item.value}}" wx:for="{{group.items}}" wx:key="value" aria-pressed="{{item.on}}">{{item.value}}</button>
+            </view>
+            <view wx:if="{{group.customItems.length}}" class="chips custom-restriction-list">
+              <view class="custom-restriction-chip" wx:for="{{group.customItems}}" wx:key="value">
+                <picker class="custom-restriction-move" mode="selector" range="{{restrictionCategoryOptions}}" range-key="title"
+                  value="{{item.categoryIndex}}" bindchange="changeRestrictionCategory" data-value="{{item.value}}"
+                  aria-label="{{copy.customRestrictionMove}} {{item.value}}">
+                  <view class="custom-restriction-category-label">
+                    <text class="custom-restriction-name">{{item.value}}</text>
+                    <image class="ico custom-restriction-chevron" src="/assets/chevron-right-ink.png" alt="" />
+                  </view>
+                </picker>
+                <button class="quiet custom-restriction-remove" bindtap="handle" data-action="removeCustomRestriction" data-value="{{item.value}}"
+                  aria-label="{{copy.customRestrictionRemove}} {{item.value}}">
+                  <text aria-hidden="true">×</text>
+                </button>
+              </view>
+            </view>
+          </view>
+        </block>
+        <block wx:if="{{sheet === 'avatars'}}">
+          <include src="/shared/avatar-gallery.wxml" />
+        </block>
+        <block wx:if="{{sheet === 'about'}}">
+          <view class="about-content">
+            <view class="about-panel about-intro">
+              <text class="about-version">{{copy.brand}} · {{copy.version}}</text>
+              <text class="about-note">{{copy.aboutIntro}}</text>
+            </view>
+            <view class="about-panel">
+              <text class="about-heading" role="heading" aria-level="2">{{copy.aboutAuthorHeading}}</text>
+              <text class="about-note">{{copy.aboutAuthor}} · {{copy.aboutDeveloperRole}}</text>
+              <view class="about-contact">
+                <text class="about-email" user-select="true">{{copy.aboutEmail}}</text>
+                <button class="secondary about-action" bindtap="handle" data-action="copyContact" data-value="{{copy.aboutEmail}}">
+                  <text class="action-label">{{copy.aboutCopyEmail}}</text>
+                </button>
+              </view>
+              <text class="about-note">{{copy.aboutFeedback}}</text>
+            </view>
+            <view class="about-panel">
+              <text class="about-heading" role="heading" aria-level="2">{{copy.aboutDisclaimer}}</text>
+              <view class="about-topic">
+                <text class="about-topic-title" role="heading" aria-level="3">{{copy.aboutRecipeHeading}}</text>
+                <text class="about-note">{{copy.aboutRecipeNote}}</text>
+              </view>
+              <view class="about-topic">
+                <text class="about-topic-title" role="heading" aria-level="3">{{copy.aboutAllergyHeading}}</text>
+                <text class="about-note">{{copy.aboutAllergyNote}}</text>
+              </view>
+              <view class="about-topic">
+                <text class="about-topic-title" role="heading" aria-level="3">{{copy.aboutDeliveryHeading}}</text>
+                <text class="about-note">{{copy.aboutDeliveryNote}}</text>
+              </view>
+            </view>
+            <view class="about-panel">
+              <text class="about-heading" role="heading" aria-level="2">{{copy.aboutStorageHeading}}</text>
+              <text class="about-note">{{copy.aboutCatalog}} {{total}} {{copy.aboutLocalData}}</text>
+              <button class="text-btn about-action" bindtap="handle" data-action="sheet" data-value="confirm">
+                <text class="action-label">{{copy.eraseDeviceData}}</text>
+              </button>
+            </view>
+          </view>
+        </block>
+        <block wx:if="{{sheet === 'confirm'}}">
+          <text class="sheet-note">{{copy.eraseDeviceDataHint}}</text>
+          <button class="secondary" bindtap="handle" data-action="clearAll" data-value="" >{{copy.eraseConfirm}}</button>
+        </block>
+      </scroll-view>
+      <view wx:if="{{sheet === 'libraryPhoto' ? false : sheet !== 'profileAvatar'}}" class="sheet-footer">
+        <button class="done sheet-back" bindtap="handle" data-action="close">{{copy.done}}</button>
+      </view>
+    </view>
+  </view>
+</view>
+

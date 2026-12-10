@@ -1,0 +1,18 @@
+name: yk-easy-choose-prod-web
+services:
+  web:
+    image: ${YK_PROD_IMAGE:?请为生产服务指定已验证的镜像}
+    environment:
+      YK_HTTPS: "1"
+      YK_ALLOWED_HOSTS: yokry.com,localhost,127.0.0.1
+      YK_TRUSTED_ORIGINS: https://yokry.com
+      YK_PATH_PREFIX: /prod
+      YK_DB_NAME: easy_choose_prod
+      YK_DB_USER: easy_choose_prod
+    ports: !override
+      - "127.0.0.1:18081:8000"
+    healthcheck:
+      test: [CMD, python, -c, "from urllib.request import Request, urlopen; urlopen(Request('http://127.0.0.1:8000/healthz/', headers={'X-Forwarded-Proto': 'https'}), timeout=3).read()"]
+secrets:
+  mysql_password:
+    file: /opt/yk-easy-choose-prod-db/.secrets/mysql-app

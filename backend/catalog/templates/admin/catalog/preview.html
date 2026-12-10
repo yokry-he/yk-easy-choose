@@ -1,0 +1,59 @@
+{% extends 'admin/base_site.html' %}
+{% block content %}
+<main class="module">
+  <h1>{{ entry.title }}</h1>
+  <p><a href="{{ edit_url }}">返回编辑</a></p>
+  {% if food %}
+    <p>{{ food.type }} · {{ food.cuisine }} · {{ food.tastes|join:"、" }}</p>
+    <p>{{ food.description }}</p>
+    {% if cover_url %}
+      <img src="{{ cover_url }}" alt="{{ food.name }}" width="300" style="max-width:100%;height:auto">
+    {% endif %}
+    {% if recipe %}
+      <h2>完整菜谱 · {{ recipe.servings }} 人份</h2>
+      <form method="get">
+        <label for="preview-servings">预览份量</label>
+        <select id="preview-servings" name="servings">
+          {% for option in serving_options %}<option value="{{ option }}"{% if option == recipe.servings %} selected{% endif %}>{{ option }} 人份</option>{% endfor %}
+        </select>
+        <button type="submit" class="button">换算</button>
+      </form>
+      <p>{{ recipe.time }}</p>
+      <h3>食材和调料</h3>
+      <ul>{% for item in recipe.ingredients %}<li>{{ item.name }} {{ item.amount_label }}{% if item.optional %} · 可省略{% endif %}{% if item.replacement %} · 可换 {{ item.replacement.name }}{% endif %}</li>{% endfor %}</ul>
+      <h3>厨具</h3>
+      <ul>{% for item in recipe.tools %}<li>{{ item.name }} {{ item.amount_label }}</li>{% endfor %}</ul>
+      <h3>做法</h3>
+      <ol>{% for step in recipe.steps %}<li><strong>{{ step.title }}</strong> {{ step.instructions }}</li>{% endfor %}</ol>
+      <p>{{ recipe.caution }}</p><p>{{ recipe.tip }}</p>
+    {% endif %}
+  {% else %}
+    {% for group, items in entry.draft.items %}
+      <h2>{{ group }}</h2>
+      <dl>{% for field, row in items.items %}<dt>{{ field }}</dt><dd>{{ row }}</dd>{% endfor %}</dl>
+    {% endfor %}
+  {% endif %}
+  {% if can_change %}
+    <form action="{{ release_url }}" method="post">
+      {% csrf_token %}
+      <button type="submit" class="button default" name="action" value="publish">发布此草稿</button>
+      {% if entry.published_revision %}<button type="submit" class="button" name="action" value="withdraw">下架</button>{% endif %}
+    </form>
+  {% endif %}
+  <h2>发布记录</h2>
+  <ul>
+  {% for row in history %}
+    <li>{{ row.created_at }} · {{ row.get_action_display }} · {{ row.actor }}
+      {% if can_change and row.action != 'withdraw' and row != entry.published_revision %}
+        <form action="{{ release_url }}" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="revision" value="{{ row.pk }}">
+          <button type="submit" name="action" value="restore" class="button">将此版本恢复到线上</button>
+        </form>
+      {% endif %}
+    </li>
+  {% empty %}<li>还没有发布记录。</li>
+  {% endfor %}
+  </ul>
+</main>
+{% endblock %}

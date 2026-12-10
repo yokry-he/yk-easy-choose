@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+/project.private.config.json
+/backend/local.sqlite3
+/backend/static-built/
+/backend/uploads/
+/backend/.env
+/backend/.venv/
+/deploy/**/.secrets/
+/deploy/**/.env

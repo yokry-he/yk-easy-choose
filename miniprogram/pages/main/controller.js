@@ -1,0 +1,246 @@
+const { getChoiceModel, refreshCatalog, requestLibraryPage } = require('../../native-catalog')
+const { CHOICE_STORAGE_KEY } = require('../../choice-storage')
+const { applyNativeAppearance } = require('../../native-appearance')
+
+const HOME_URL = '/pages/main/index'
+const RECOMMEND_URL = '/pages/recommend/index'
+const DETAIL_URL = '/pages/dish/index'
+const RECIPE_URL = '/pages/recipe/index'
+const DELIVERY_URL = '/pages/delivery/index'
+const AVATAR_URL = '/subpackages/avatars/index'
+const resultActions = { confirmRecommend: 'recommend', openRandomResult: 'random', openDishResult: 'dish', openSavedResult: 'saved' }
+
+function saveModel(model) {
+  try {
+    wx.setStorageSync(CHOICE_STORAGE_KEY, model.state)
+    return true
+  } catch {
+    wx.showToast({ title: model.copy.storageFailed, icon: 'none' })
+    return false
+  }
+}
+
+function routeValue(value) {
+  try { return decodeURIComponent(value || '') } catch { return '' }
+}
+
+function createPage(page = 'main') {
+  const recommendPage = page === 'result'
+  const dishPage = page === 'dish'
+  const recipePage = page === 'recipe'
+  const deliveryPage = page === 'delivery'
+  return {
+    onLoad(options = {}) {
+      this.model = getChoiceModel()
+      if (recommendPage) {
+        const mode = Object.values(resultActions).includes(options.mode) ? options.mode : 'recommend'
+        this.model.openResult(mode, routeValue(options.value || options.group))
+        saveModel(this.model)
+      }
+      if (dishPage) this.model.action('detail', routeValue(options.id))
+      if (recipePage) this.model.action('recipe', routeValue(options.id))
+      if (deliveryPage) this.model.action(options.view === 'nearby' ? 'nearby' : 'delivery', routeValue(options.id))
+    },
+
+    onShow() {
+      if (!recipePage && this.model.recipeOpen) this.model.action('backRecipe')
+      if (!deliveryPage && this.model.deliveryOpen) this.model.action('backDelivery')
+      if (!dishPage && !recipePage && !deliveryPage && this.model.detailOpen) this.model.action('backDetail')
+      if (page === 'main' && this.model.resultMode) {
+        this.model.action('backRecommend')
+        saveModel(this.model)
+      }
+      this.appliedTheme = ''
+      this.systemDark = wx.getSystemInfoSync().theme === 'dark'
+      this.onTheme = ({ theme }) => {
+        this.systemDark = theme === 'dark'
+        this.renderView()
+      }
+      if (wx.onThemeChange) wx.onThemeChange(this.onTheme)
+      this.renderView()
+      refreshCatalog()
+    },
+
+    onCatalogUpdated(model) {
+      if (this.model === model) this.renderView()
+    },
+
+    onHide() {
+      this.pendingLibraryPage = null
+      this.cancelCarouselSwipe()
+      if (this.onTheme && wx.offThemeChange) wx.offThemeChange(this.onTheme)
+      this.onTheme = null
+    },
+
+    onUnload() { this.onHide() },
+
+    stepHomeBanner(value) {
+      this.model.action('homeBannerStep', value)
+      // 切换横幅时只更新轮播字段，避免重复计算整张菜库视图。
+      this.setData(this.model.homeBannerView())
+    },
+
+    loadMoreLibrary() {
+      if (page !== 'main' || this.pendingLibraryPage || !this.data?.libraryMore) return
+      const batch = this.model.nextLibraryBatch()
+      if (!batch) return
+      this.pendingLibraryPage = batch
+      this.setData({ libraryLoading: true })
+      requestLibraryPage(batch, foods => {
+        if (this.pendingLibraryPage !== batch) return
+        this.pendingLibraryPage = null
+        if (!this.model.appendLibraryBatch(batch, foods)) {
+          this.setData({ libraryLoading: false })
+          return
+        }
+        const { library, libraryMore } = this.model.view(this.systemDark)
+        const shown = this.data.library.length
+        const updates = { libraryMore, libraryLoading: false }
+        // 只传输新增行，保留已显示的图片和滚动位置。
+        for (let index = shown; index < library.length; index += 1) updates[`library[${index}]`] = library[index]
+        this.setData(updates)
+      })
+    },
+
+    libraryImageError(event) {
+      const { index, id } = event.currentTarget.dataset
+      const item = this.data?.library?.[index]
+      // 搜索和筛选会改变索引，迟到的失败事件不能替换另一道菜的图片。
+      if (!item || item.id !== id || item.image === item.icon) return
+      this.setData({ ['library[' + index + '].image']: item.icon })
+    },
+
+    renderView() {
+      const data = this.model.view(this.systemDark)
+      if (!data.libraryPage || this.pendingLibraryPage?.revision !== data.libraryRevision) this.pendingLibraryPage = null
+      this.setData({ ...data, libraryLoading: Boolean(this.pendingLibraryPage),
+        libraryScrollAnchor: data.libraryRevision % 2 ? 'library-start-b' : 'library-start-a' })
+      const { copy } = data
+      const title = { main: data.nav[data.tab]?.name ?? copy.brand, result: copy.resultTitle, dish: copy.nativeDishTitle,
+        recipe: copy.nativeRecipeTitle, delivery: copy.nativeDeliveryTitle }[page]
+      if (this.navigationTitle !== title) {
+        this.navigationTitle = title
+        wx.setNavigationBarTitle({ title })
+      }
+      if (this.appliedTheme !== data.themeClass) {
+        this.appliedTheme = data.themeClass
+        applyNativeAppearance(wx, data)
+      }
+    },
+
+    handle(event) {
+      const { action, value } = event.currentTarget.dataset
+      if (action === 'homeBannerStep') {
+        if (!this.swipedCarousel) this.stepHomeBanner(value)
+        this.swipedCarousel = false
+        return
+      }
+      if (action === 'resultDetail' && this.swipedCarousel) {
+        this.swipedCarousel = false
+        return
+      }
+      const mode = resultActions[action]
+      const enteringDetail = action === 'detail' || action === 'resultDetail'
+      const enteringRecipe = action === 'recipe'
+      const enteringDelivery = action === 'delivery' || action === 'nearby'
+      const enteringAvatars = page === 'main' && action === 'sheet' && value === 'avatars'
+      if (mode || enteringDetail || enteringRecipe || enteringDelivery || enteringAvatars) {
+        if (this.navigating || recipePage || deliveryPage || (enteringDetail && dishPage) || (mode && this.model.resultMode)) return
+        this.navigating = true
+        wx.hideToast()
+        const encoded = encodeURIComponent(value || '')
+        const url = enteringAvatars ? AVATAR_URL
+          : enteringDelivery ? DELIVERY_URL + '?id=' + encoded + (action === 'nearby' ? '&view=nearby' : '')
+          : enteringRecipe ? RECIPE_URL + '?id=' + encoded
+          : enteringDetail ? DETAIL_URL + '?id=' + encoded : RECOMMEND_URL + '?mode=' + mode + '&value=' + encoded
+        // 从菜库详情开始选餐时，结果页返回菜库栏目。
+        wx[dishPage && mode ? 'redirectTo' : 'navigateTo']({
+          url,
+          fail: () => wx.showToast({ title: this.model.copy.openFailed, icon: 'none' }),
+          complete: () => { this.navigating = false }
+        })
+        return
+      }
+      if ((action === 'backDetail' && dishPage) || (action === 'backRecipe' && recipePage) || (action === 'backDelivery' && deliveryPage)) {
+        wx.navigateBack({ fail: () => wx.redirectTo({ url: HOME_URL }) })
+        return
+      }
+      if (action === 'backRecommend' || action === 'homeFromResult') {
+        if (recommendPage) {
+          if (action === 'homeFromResult') this.model.resultOrigin = 0
+          wx.navigateBack({ fail: () => wx.redirectTo({ url: HOME_URL }) })
+        }
+        return
+      }
+      if (action === 'copy' || action === 'copySource' || action === 'copyContact') {
+        wx.setClipboardData({ data: value })
+        return
+      }
+      const { tab, sheet } = this.model
+      const confirmingMeal = (recipePage || deliveryPage) && action === 'confirmMeal' && this.data?.canConfirmMeal
+      const message = this.model.action(action, String(value ?? ''))
+      if (confirmingMeal && !message) {
+        saveModel(this.model)
+        // 确认吃法回到选定结果，页面的返回按钮只退回上一级。
+        wx.navigateBack({ delta: this.model.detailOpen ? 2 : 1, fail: () => wx.redirectTo({ url: HOME_URL }) })
+        return
+      }
+      if (tab !== this.model.tab || sheet !== this.model.sheet) wx.hideToast()
+      this.renderView()
+      if (!saveModel(this.model)) return
+      if (message) wx.showToast({ title: message, icon: 'none' })
+      if (['nav', 'draw', 'again', 'drawCookable', 'confirmMeal', 'libraryToggleLikes'].includes(action)) wx.pageScrollTo({ scrollTop: 0, duration: 0 })
+    },
+
+    startCarouselSwipe(event) {
+      this.swipedCarousel = false
+      this.carouselForHome = event.currentTarget?.dataset?.carousel === 'home'
+      this.carouselHomeEdge = event.target?.dataset?.action === 'homeBannerStep'
+      this.carouselStart = event.touches.length === 1 ? event.touches[0] : null
+    },
+
+    endCarouselSwipe(event) {
+      const start = this.carouselStart
+      const home = this.carouselForHome
+      const homeEdge = this.carouselHomeEdge
+      this.cancelCarouselSwipe()
+      if (!start || event.touches.length || event.changedTouches.length !== 1) return
+      const end = event.changedTouches[0]
+      const distance = end.clientX - start.clientX
+      if (Math.abs(distance) < 36 || Math.abs(distance) < Math.abs(end.clientY - start.clientY) * 1.35) return
+      this.swipedCarousel = !home || homeEdge
+      const step = distance < 0 ? '1' : '-1'
+      if (home) {
+        this.stepHomeBanner(step)
+        return
+      }
+      this.model.action('recommendStep', step)
+      this.renderView()
+    },
+
+    cancelCarouselSwipe() {
+      this.carouselStart = null
+      this.carouselForHome = false
+      this.carouselHomeEdge = false
+    },
+    search(event) {
+      this.model.query = event.detail.value
+      this.renderView()
+    },
+    inputCustomRestriction({ detail: { value } }) {
+      this.model.customRestrictionDraft = value
+      this.setData({ customRestrictionDraft: value })
+    },
+    confirmCustomRestriction({ detail: { value } }) {
+      this.handle({ currentTarget: { dataset: { action: 'addCustomRestriction', value } } })
+    },
+    changeRestrictionCategory({ detail: { value }, currentTarget: { dataset } }) {
+      this.model.setCustomRestrictionCategory(Number(value), dataset.value)
+      this.renderView()
+      if (dataset.value) saveModel(this.model)
+    },
+    noop() {}
+  }
+}
+
+module.exports = { createPage }

@@ -1,0 +1,110 @@
+/* 各页面与弹层共用字号、点击尺寸和布局间距。断点只在这里调整。 */
+.screen {
+  --font-brand:20px;
+  --font-section:18px;
+  --font-page-title:31px;
+  --font-dialog-title:23px;
+  --font-dish-name:21px;
+  --font-card-title:18px;
+  --font-panel-title:20px;
+  --font-home-title:27px;
+  --font-subheading:16px;
+  --font-group-title:14px;
+  --font-body:15px;
+  --font-reading:14px;
+  --font-control:14px;
+  --tap-size:44px;
+  --content-max-width:600px;
+  --page-gutter:19px;
+  --page-padding-top:17px;
+  --nav-clearance:100px;
+  --subpage-clearance:32px;
+  --brand-spacing:1px;
+  --brandbar-gap:19px;
+  --section-gap:12px;
+  --page-gap:14px;
+  --group-gap:20px;
+  --panel-gap:10px;
+  --panel-padding:12px;
+  --sheet-padding-top:12px;
+  --sheet-padding-x:20px;
+  --sheet-padding-bottom:15px;
+  --library-header-offset:22px;
+  --library-tab-padding:4px;
+  --search-padding-y:9px;
+  --avatar-grid-columns:repeat(2,minmax(0,1fr));
+  --profile-avatar-size:58px;
+  --profile-art-width:205px;
+  --profile-copy-width:51%;
+  --recommend-min-height:190px;
+  --hero-font:37px;
+  --hero-height:232px;
+  --hero-photo-size:204px;
+  --hero-photo-right:-40px;
+  --hero-rings-size:241px;
+}
+
+/* WXSS 媒体查询使用屏宽和可用高度，查询条件集中维护。 */
+@media (max-width:355px) {
+  .screen {
+    --font-brand:17px;
+    --font-section:16px;
+    --font-page-title:26px;
+    --font-dialog-title:20px;
+    --font-dish-name:19px;
+    --font-card-title:16px;
+    --font-panel-title:18px;
+    --font-home-title:24px;
+    --font-subheading:15px;
+    --font-group-title:13px;
+    --page-gutter:13px;
+    --sheet-padding-x:16px;
+    --brand-spacing:.4px;
+    --profile-avatar-size:52px;
+    --profile-art-width:188px;
+    --profile-copy-width:53%;
+    --recommend-min-height:181px;
+    --hero-font:32px;
+    --hero-height:215px;
+    --hero-photo-size:166px;
+    --hero-photo-right:-42px;
+    --hero-rings-size:190px;
+  }
+}
+
+@media (min-width:430px) and (min-height:600px) {
+  .screen {
+    --font-brand:21px;
+    --font-section:19px;
+    --font-page-title:32px;
+    --font-dialog-title:24px;
+    --font-dish-name:22px;
+    --font-card-title:19px;
+    --font-panel-title:21px;
+    --font-home-title:28px;
+    --font-subheading:17px;
+    --font-group-title:15px;
+    --page-gutter:22px;
+    --page-padding-top:20px;
+    --avatar-grid-columns:repeat(3,minmax(0,1fr));
+  }
+}
+
+/* 紧凑布局减少空隙，正文与点击区尺寸继续使用默认值。 */
+@media (max-width:355px), (max-height:540px) {
+  .screen {
+    --page-padding-top:11px;
+    --nav-clearance:76px;
+    --brandbar-gap:10px;
+    --section-gap:8px;
+    --page-gap:10px;
+    --group-gap:14px;
+    --panel-gap:8px;
+    --panel-padding:10px;
+    --sheet-padding-top:10px;
+    --sheet-padding-bottom:12px;
+    --library-header-offset:12px;
+    --library-tab-padding:3px;
+    --search-padding-y:7px;
+  }
+}

@@ -1,0 +1,17 @@
+**
+!backend/
+!backend/**
+!miniprogram/
+!miniprogram/assets/
+!miniprogram/assets/**
+!data/
+!data/catalog/
+!data/catalog/assets/
+!data/catalog/assets/**
+**/__pycache__
+**/*.pyc
+backend/local.sqlite3
+backend/uploads
+backend/static-built
+backend/.env
+backend/.venv

@@ -1,0 +1,1880 @@
+{
+  "B52轰炸机": {
+    "image": "/assets/cover-htc-real-a864aec18e3e50.jpg",
+    "photoCredit": "Christian \"VisualBeo\" Horvat · Public Domain · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Cocktail_b52.jpg"
+  },
+  "Mojito莫吉托": {
+    "image": "/assets/cover-htc-real-ce1cec77068ba9.jpg",
+    "photoCredit": "Ralf Roletschek · CC BY-SA 3.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:15-09-26-RalfR-WLC-0067.jpg"
+  },
+  "中东布格麦沙拉": {
+    "image": "/assets/cover-intl-real-56165.jpg",
+    "photoCredit": "Miansari66 · CC0 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Tabouleh_1.JPG"
+  },
+  "中式馅饼": {
+    "image": "/assets/cover-ai-c3c8bf3908b8a945.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "丹麦草莓酪乳冷汤": {
+    "image": "/assets/cover-ai-18d0ee9db7022cb7.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "亚洲风味暖身鲜虾海鱼香菇汤": {
+    "image": "/assets/cover-ai-2a7ac6a3e215a245.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "什锦蔬菜咸蛋糕": {
+    "image": "/assets/cover-ai-3cd9d40c978e4492.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "俄式小麦荞麦混合大饼": {
+    "image": "/assets/cover-intl-real-21811.jpg",
+    "photoCredit": "Joey Doll · CC BY 2.0 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/licenses/by/2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Buckwheat_blini_(28309205447).jpg"
+  },
+  "保加利亚干白豆洋葱辣椒薄荷醋汤": {
+    "image": "/assets/cover-ai-ceb7c4789d9b8d73.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "保加利亚扁豆汤": {
+    "image": "/assets/cover-intl-real-56134.jpg",
+    "photoCredit": "Mx. Granger · CC0 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Amy%27s_lentil_vegetable_soup.jpg"
+  },
+  "农家干酪小圆面包": {
+    "image": "/assets/cover-ai-2b35c49f7d7826e5.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "冬瓜桑拿鸡": {
+    "image": "/assets/cover-ai-25d978131c7f8e3f.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "冬瓜茶": {
+    "image": "/assets/cover-ai-98ae40f8d39e6ee2.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "冷吃兔": {
+    "image": "/assets/cover-ai-0a001165b462f709.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "凉拌油麦菜": {
+    "image": "/assets/cover-ai-c67cc44528ace544.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "凉拌豆腐": {
+    "image": "/assets/cover-ai-fb6f00b5de74f3d6.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "凉拌金针菇": {
+    "image": "/assets/cover-htc-real-795ea7f6907a4d.jpg",
+    "photoCredit": "Fumikas Sagisavas · CC0 1.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Salad_enoki_mushrooms.jpg"
+  },
+  "凉拌黄瓜": {
+    "image": "/assets/cover-ai-6f013be436f782df.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "利提巧卡": {
+    "image": "/assets/cover-htc-real-4f31f2621a3035.jpg",
+    "photoCredit": "Amrita Nityanand Singh · CC BY-SA 4.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Litti_Chokha.jpg"
+  },
+  "勾芡香菇汤": {
+    "image": "/assets/htc-finished-db2ff29e8cc9ce.jpg",
+    "photoCredit": "原方成品图 · HowToCook 贡献者 · Unlicense",
+    "photoLicense": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE",
+    "photoSource": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/soup/%E5%8B%BE%E8%8A%A1%E9%A6%99%E8%8F%87%E6%B1%A4/3.jpeg"
+  },
+  "匈牙利炸面饼": {
+    "image": "/assets/cover-ai-be1b86f65ac39e1c.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "匈牙利甜香白葡萄酒蛋黄糖霜汤": {
+    "image": "/assets/cover-ai-af8e3dc6aa96ea98.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "匈牙利红酒百里香胡萝卜栗子炖菜": {
+    "image": "/assets/cover-ai-66ebb6c2984f1a5d.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "匈牙利风味土豆面汤": {
+    "image": "/assets/cover-ai-02fb7246556605d5.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "匈牙利黑椒牛肉炖菜": {
+    "image": "/assets/cover-ai-dd49c7758308795b.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "北极星鸡尾酒": {
+    "image": "/assets/cover-ai-8a62d4d3b1d9ebb5.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "印度土豆花菜": {
+    "image": "/assets/cover-htc-real-80e3e8d5915013.jpg",
+    "photoCredit": "ratexla · CC BY 2.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by/2.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Aloo_gobi_%283085447892%29.jpg"
+  },
+  "印度奶茶": {
+    "image": "/assets/cover-htc-real-5c580f2a6774ea.jpg",
+    "photoCredit": "Miansari66 · Public Domain · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Masala_Chai.JPG"
+  },
+  "印度烤饼": {
+    "image": "/assets/cover-htc-real-640618db866153.jpg",
+    "photoCredit": "HARIOM.AWASTHI · CC BY-SA 4.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Adraki_Naan_%28Garlic_Naan%29.JPG"
+  },
+  "印度焖饭": {
+    "image": "/assets/cover-htc-real-447ad384b4f409.jpg",
+    "photoCredit": "Sukla Dhar · CC BY-SA 4.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Chicken_Biryani_by_Sukla_Dhar.jpg"
+  },
+  "印度葫芦丸子": {
+    "image": "/assets/cover-ai-dca6f04999dfd9bd.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "可乐桶": {
+    "image": "/assets/cover-ai-59355bb9b7685541.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "可乐炒饭": {
+    "image": "/assets/cover-ai-28dd3db3bf194651.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "可乐鸡翅": {
+    "image": "/assets/cover-ai-2b1fa76fb8a64f83.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "台式卤肉饭": {
+    "image": "/assets/cover-ai-02b9bc71e07711c1.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "咕噜肉": {
+    "image": "/assets/cover-htc-real-1868da85a29bd3.jpg",
+    "photoCredit": "Walter Grassroot · CC BY-SA 3.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:%E8%8F%A0%E8%90%9D%E5%92%95%E5%99%9C%E8%82%89.jpg"
+  },
+  "咖喱炒蟹": {
+    "image": "/assets/cover-ai-75e9d32ed784853d.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "咖喱茄子配鸡排": {
+    "image": "/assets/cover-ai-33473260010410d4.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "咸肉菜饭": {
+    "image": "/assets/cover-ai-960636818e989a07.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "响油鳝丝": {
+    "image": "/assets/cover-htc-real-4b36d9868528bf.jpg",
+    "photoCredit": "N509FZ · CC BY-SA 4.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Stir-fried_shredded_eel_with_hot_oil_and_ginger_at_Songhelou_Suzhou_Noodles%2C_Parkview_Green_%2820210126165145%29.jpg"
+  },
+  "商芝肉": {
+    "image": "/assets/cover-ai-76660a98aa5c1f4c.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "土耳其柠檬糖浆炸泡芙条": {
+    "image": "/assets/cover-ai-55b143b9d0f15056.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "土耳其香料羊肉串": {
+    "image": "/assets/cover-ai-a85a7be02631f14e.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "土豆布丁": {
+    "image": "/assets/cover-ai-a25e4f64a84793d7.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "土豆炖排骨": {
+    "image": "/assets/cover-htc-real-6fcd2e86d9ab58.jpg",
+    "photoCredit": "HowToCook 贡献者 · 原方成品照片，已缩放 · Unlicense",
+    "photoLicense": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE",
+    "photoSource": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/meat_dish/%E5%9C%9F%E8%B1%86%E7%82%96%E6%8E%92%E9%AA%A8/%E6%8E%92%E9%AA%A81.jpg"
+  },
+  "土豆香草浓汤": {
+    "image": "/assets/cover-ai-73296194fdb53500.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "埃曼塔尔奶酪咸酥饼": {
+    "image": "/assets/cover-ai-965084efe8e02484.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "墨西哥玛奇加牛肉卷": {
+    "image": "/assets/cover-intl-real-6272.jpg",
+    "photoCredit": "T.Tseng · CC BY 2.0 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/licenses/by/2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Machaca_burrito_(25163338225).jpg"
+  },
+  "太阳蛋": {
+    "image": "/assets/cover-ai-8783112d662588ee.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "奥利奥冰淇淋": {
+    "image": "/assets/cover-ai-495d2cb2c032388e.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "奥尔良风味烤鸡腿": {
+    "image": "/assets/cover-ai-3624c2f1beb80fce.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "奶油冰咖啡": {
+    "image": "/assets/cover-ai-e6f0c13cd6e78b01.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "奶油蘑菇汤": {
+    "image": "/assets/cover-htc-real-57629359df7712.jpg",
+    "photoCredit": "Redeemer|Vodesnet · CC BY-SA 3.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Cream_Mushroom_soup_2.jpg"
+  },
+  "奶茶": {
+    "image": "/assets/cover-htc-real-54b77038f0df26.jpg",
+    "photoCredit": "Peachyeung316 · CC BY-SA 4.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:HK_style_milk_tea_in_itamomo.jpg"
+  },
+  "奶酪酱西兰花意面": {
+    "image": "/assets/cover-ai-b7c805bbfa834918.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "姜葱捞鸡": {
+    "image": "/assets/cover-ai-b6fe6a2c164d678a.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "孜然牛肉": {
+    "image": "/assets/cover-ai-74abb910a84051f6.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "家常日本豆腐": {
+    "image": "/assets/cover-ai-abccbc467a780945.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "小米粥": {
+    "image": "/assets/cover-ai-8460e5b8a3501e4f.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "小酥肉": {
+    "image": "/assets/cover-htc-real-035b44bc8cbf1d.jpg",
+    "photoCredit": "N509FZ · CC BY-SA 4.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Xiaosurou_with_chili_powder_%2820201121181723%29.jpg"
+  },
+  "尖椒炒牛肉": {
+    "image": "/assets/cover-ai-aff494925844db90.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "山药南瓜炖鸡汤": {
+    "image": "/assets/cover-ai-eb3e92d015b7970e.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "山西过油肉": {
+    "image": "/assets/cover-ai-935bc2035c9f11bf.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "巧克力慕斯": {
+    "image": "/assets/cover-ai-040fb07e8907b1b8.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "巧克力维也纳芝士蛋糕": {
+    "image": "/assets/cover-ai-1b6dd3176d65234e.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "巴塞罗那风味鸡肉沙拉": {
+    "image": "/assets/cover-ai-7e93baeb45c1587c.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "希腊奶酪橄榄冷串": {
+    "image": "/assets/cover-ai-97b762ef8d9717ed.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "希腊柠檬蛋花鱼汤": {
+    "image": "/assets/cover-ai-eef644fe0149de17.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "希腊柠檬黄油羊肉烩饭": {
+    "image": "/assets/cover-ai-f6f9ab0a189ecaa0.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "希腊猪肉白豆炖菜": {
+    "image": "/assets/cover-ai-b6b73f462390e26e.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "希腊羊肉米形意面烤锅": {
+    "image": "/assets/cover-intl-real-56383.jpg",
+    "photoCredit": "Robert Kindermann · CC BY-SA 2.5 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/2.5",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Giouvetsi.JPG"
+  },
+  "希腊葡萄叶卷": {
+    "image": "/assets/cover-intl-real-18799.jpg",
+    "photoCredit": "Saintfevrier · CC BY-SA 3.0 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Dolmadakia.JPG"
+  },
+  "希腊薄荷茴香肉丸": {
+    "image": "/assets/cover-intl-real-56109.jpg",
+    "photoCredit": "E4024 · CC BY-SA 4.0 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Koftes_with_parsley.jpg"
+  },
+  "希腊风烤土豆肉饼": {
+    "image": "/assets/cover-ai-094a4063f32a796b.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "希腊鸡肉菲洛派": {
+    "image": "/assets/cover-ai-925bb51067d76159.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "希腊黄油环形曲奇": {
+    "image": "/assets/cover-intl-real-20805.jpg",
+    "photoCredit": "foodistablog · CC BY 2.0 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/licenses/by/2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Koulourakia.jpg"
+  },
+  "带把肘子": {
+    "image": "/assets/cover-ai-df0f05ef12e15154.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "彩色巧克力糖珠装饰黄油饼干": {
+    "image": "/assets/cover-intl-real-18081.jpg",
+    "photoCredit": "Drew Hubbard, Ben Waters · CC BY 2.0 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/licenses/by/2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Valentine%27s_Day_M%26M_cookies_(12466983413).jpg"
+  },
+  "微波炉蛋糕": {
+    "image": "/assets/cover-ai-a5ee948136c1aca3.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "微波葱姜黑鳕鱼": {
+    "image": "/assets/cover-ai-8df697c84b888593.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "徽派红烧肉": {
+    "image": "/assets/htc-finished-d9879827d8f8db.jpg",
+    "photoCredit": "原方成品图 · HowToCook 贡献者 · Unlicense",
+    "photoLicense": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE",
+    "photoSource": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/meat_dish/%E5%BE%BD%E6%B4%BE%E7%BA%A2%E7%83%A7%E8%82%89/2.jpeg"
+  },
+  "快速蔬菜洋葱黄油芝士浓汤": {
+    "image": "/assets/cover-ai-4ae0b1f04a7afc36.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "意大利新年扁豆汤": {
+    "image": "/assets/cover-ai-65f98180b72a9d1a.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "意大利番茄罗勒烤茄子": {
+    "image": "/assets/cover-ai-38855ca99961dfb3.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "意大利菠菜面包屑饺子": {
+    "image": "/assets/cover-ai-54e088a929955c61.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "意大利蔬菜意面沙拉": {
+    "image": "/assets/cover-ai-87723f80e9d76329.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "意式烤鸡": {
+    "image": "/assets/cover-ai-3c9087d1e4575c12.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "意式葡萄干柠檬脆饼": {
+    "image": "/assets/cover-ai-8c12aa883dff6399.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "意式香肠北非蛋": {
+    "image": "/assets/cover-ai-a2e194626e81aaf4.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "慢烤蜜汁羊肉": {
+    "image": "/assets/cover-intl-real-61129.jpg",
+    "photoCredit": "Lord Mountbatten · CC BY-SA 3.0 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Kleftiko.JPG"
+  },
+  "手工水饺": {
+    "image": "/assets/cover-ai-14a46d629a8ba655.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "手抓饼": {
+    "image": "/assets/cover-ai-8897d47952d2acce.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "手撕包菜": {
+    "image": "/assets/htc-finished-87d9980772551f.jpg",
+    "photoCredit": "原方成品图 · HowToCook 贡献者 · Unlicense",
+    "photoLicense": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE",
+    "photoSource": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/vegetable_dish/%E6%89%8B%E6%92%95%E5%8C%85%E8%8F%9C/4.jpeg"
+  },
+  "拔丝土豆": {
+    "image": "/assets/htc-finished-3af8878175b0d7.jpg",
+    "photoCredit": "原方成品图 · HowToCook 贡献者 · Unlicense",
+    "photoLicense": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE",
+    "photoSource": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/vegetable_dish/%E6%8B%94%E4%B8%9D%E5%9C%9F%E8%B1%86/4.jpeg"
+  },
+  "排骨苦瓜汤": {
+    "image": "/assets/cover-ai-95db416890fe0dbe.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "斑马纹蛋糕": {
+    "image": "/assets/cover-intl-real-14461.jpg",
+    "photoCredit": "Patelaahil · CC BY-SA 4.0 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Home_made_zebra_cake.jpg"
+  },
+  "新鲜香草混合生菜沙拉": {
+    "image": "/assets/cover-ai-106c7f6799383de3.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "无花果枣子玛芬": {
+    "image": "/assets/cover-ai-16ed2dcdf80b57db.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "普罗旺斯蒜香草本汤": {
+    "image": "/assets/cover-ai-e2f7d099be71ab3b.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "杀猪菜": {
+    "image": "/assets/cover-ai-69974f3aac836e3d.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "李子黄油蛋糕": {
+    "image": "/assets/cover-ai-c50972ade4969e83.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "杨枝甘露": {
+    "image": "/assets/cover-htc-real-3f97732e787b88.jpg",
+    "photoCredit": "Blowing Puffer Fish · CC BY 2.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by/2.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Mango_Pomelo_Sago_by_Lei_Garden.jpg"
+  },
+  "松仁玉米": {
+    "image": "/assets/cover-ai-c90f139ef3890589.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "枝竹羊腩煲": {
+    "image": "/assets/cover-ai-c5a10190cb1f6ff5.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "格陵兰野味蘑菇酸樱桃大麦浓汤": {
+    "image": "/assets/cover-ai-2a2f4a713cdacda6.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "桂圆红枣粥": {
+    "image": "/assets/cover-ai-abac30b9e287c365.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "梅菜扣肉": {
+    "image": "/assets/htc-finished-17e213e0d80bb4.jpg",
+    "photoCredit": "原方成品图 · HowToCook 贡献者 · Unlicense",
+    "photoLicense": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE",
+    "photoSource": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/meat_dish/%E6%A2%85%E8%8F%9C%E6%89%A3%E8%82%89/4.jpeg"
+  },
+  "椒盐排条": {
+    "image": "/assets/cover-ai-d00cf197750c1359.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "橙香白葡萄酒炖鸭": {
+    "image": "/assets/cover-ai-6cc35518c971ab44.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "水油焖蔬菜": {
+    "image": "/assets/cover-ai-33da2d9cc1d32b42.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "水煮玉米": {
+    "image": "/assets/cover-htc-real-af9345547b4e40.jpg",
+    "photoCredit": "OnionBulb · CC BY-SA 4.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:BoiledCornOnTheCob20211211.jpg"
+  },
+  "水煮肉片": {
+    "image": "/assets/cover-ai-124e09f27dfb8cd9.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "水煮荷包蛋": {
+    "image": "/assets/cover-intl-real-20920.jpg",
+    "photoCredit": "Stefaniaribeiro · CC BY-SA 4.0 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Ovo-poche.jpg"
+  },
+  "水煮鱼": {
+    "image": "/assets/cover-htc-real-e68fcfeb0a76c9.jpg",
+    "photoCredit": "N509FZ · CC BY-SA 4.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Shuizhuyu_at_Hamarkand_Silk_Road_Cuisine%2C_Beiqinglu_%2820230121154615%29.jpg"
+  },
+  "沙丁鱼鸡蛋沙拉": {
+    "image": "/assets/cover-ai-827e73996275830c.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "油醋爆蛋": {
+    "image": "/assets/cover-ai-649d9e0c2ad0e1e4.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "法式细条根菜清汤": {
+    "image": "/assets/cover-ai-51740d79a61f03db.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "波兰巧克力李子酱蛋糕": {
+    "image": "/assets/cover-ai-746748bb7d65ae6a.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "波兰新月形幸运饼干": {
+    "image": "/assets/cover-ai-f5f084077e319c65.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "波兰果仁蜜糕": {
+    "image": "/assets/cover-ai-6c8328cfe9a47e1a.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "波兰茴芹海绵饼干": {
+    "image": "/assets/cover-intl-real-19357.jpg",
+    "photoCredit": "Miroslavik · CC0 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Any%C5%BCki.jpg"
+  },
+  "波兰辣根奶油煮蛋": {
+    "image": "/assets/cover-ai-298422a8cfb4978f.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "波兰风烤小牛卷": {
+    "image": "/assets/cover-ai-546bc821783e4947.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "泰国手标红茶": {
+    "image": "/assets/cover-ai-067046517fed7a4c.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "泰式酸辣鲜虾牡蛎菇椰奶汤": {
+    "image": "/assets/cover-intl-real-17823.jpg",
+    "photoCredit": "Andy Li · CC0 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Tom_Kha_(Coconut_Soup)_with_prawns_-_Little_Thai,_Brighton_2024-03-21.jpg"
+  },
+  "洋葱炒猪肉": {
+    "image": "/assets/cover-ai-3d71fe87376eda86.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "洋蓟底心时蔬沙拉": {
+    "image": "/assets/cover-ai-daed8ec23c589c89.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "海滩风情鸡尾酒": {
+    "image": "/assets/cover-ai-b56e289c3aa97b79.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "海鲜牛油果杯": {
+    "image": "/assets/cover-ai-f1948a74bd245639.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "清炒花菜": {
+    "image": "/assets/cover-ai-c0f0dbde595571f1.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "清蒸南瓜": {
+    "image": "/assets/cover-ai-d06faf0fefa56913.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "清蒸生蚝": {
+    "image": "/assets/cover-htc-real-8a4b7f39bb196f.jpg",
+    "photoCredit": "Alpha · CC BY-SA 2.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Steamed_Oysters.jpg"
+  },
+  "溏心蛋": {
+    "image": "/assets/cover-ai-de980b067f355f8a.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "滕州菜煎饼": {
+    "image": "/assets/cover-ai-81de4f842202d557.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "澳洲豌豆洋葱韭葱烧烤酱浓汤": {
+    "image": "/assets/cover-ai-154817b6ed004564.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "火腿西兰花意面": {
+    "image": "/assets/cover-ai-951182fbbf54a510.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "炒土豆和胡萝卜蒸菜": {
+    "image": "/assets/cover-ai-662da007f2ec3dee.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "炒年糕": {
+    "image": "/assets/cover-ai-6c026f0cb5f6ec9f.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "炒河粉": {
+    "image": "/assets/cover-ai-12147337c37c3626.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "炒茄子": {
+    "image": "/assets/cover-ai-f22dbddfa575a38b.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "炒馍": {
+    "image": "/assets/cover-ai-854455c320446d07.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "炸洋葱花": {
+    "image": "/assets/cover-htc-real-6b5eb42aced8a4.jpg",
+    "photoCredit": "Mack Male · CC BY-SA 2.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Bloomin%27_Onion_%283374184287%29.jpg"
+  },
+  "炸酱面": {
+    "image": "/assets/cover-htc-real-af80dea44df269.jpg",
+    "photoCredit": "Alpha (avlxyz) · CC BY-SA 2.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Zhajiangmian_by_Alpha.jpg"
+  },
+  "烟熏比目鱼橘子沙拉": {
+    "image": "/assets/cover-ai-27e4326699b975ed.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "烤三文鱼蔬菜脆面包": {
+    "image": "/assets/cover-ai-74d98d81e9535841.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "烤箱版巴斯克芝士蛋糕": {
+    "image": "/assets/cover-ai-0a7a54c0bf06d7be.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "烤鸡翅": {
+    "image": "/assets/cover-ai-11f8148f5ad9ab03.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "热巧克力布朗尼蛋糕": {
+    "image": "/assets/cover-ai-adf63f15b1d03988.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "热干面": {
+    "image": "/assets/cover-htc-real-aa0c95b6bc2133.jpg",
+    "photoCredit": "ZhengZhou · CC BY-SA 4.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Hot_Dry_Noodles.jpg"
+  },
+  "焦糖红葡萄酒意式奶冻": {
+    "image": "/assets/cover-ai-d24a51bab197687f.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "煎烤羊排": {
+    "image": "/assets/cover-ai-d1d678b3e2f688e3.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "煎饺": {
+    "image": "/assets/cover-htc-real-0b9ad2c08cdd33.jpg",
+    "photoCredit": "User: (WT-shared) ResTpeTw at wts wikivoyage · CC BY-SA 4.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Guotie_in_Ningxia_Night_Market_20070923.jpg"
+  },
+  "照烧鸡腿饭": {
+    "image": "/assets/cover-ai-3e0355b57f878865.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "煮泡面加蛋": {
+    "image": "/assets/cover-ai-31731e7d28cdfd16.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "熔岩巧克力蛋糕": {
+    "image": "/assets/cover-intl-real-21322.jpg",
+    "photoCredit": "sanctumsolitude · CC BY 2.0 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/licenses/by/2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Chocolate_lava_cake.jpg"
+  },
+  "燕麦鸡蛋饼": {
+    "image": "/assets/cover-ai-fc0c03e2d245bb7d.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "牛奶燕麦": {
+    "image": "/assets/cover-ai-52c5819b4b2492da.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "牛油果拉西": {
+    "image": "/assets/cover-ai-da2a88b4b0400747.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "犹太传统鹅腿炖菜": {
+    "image": "/assets/cover-ai-481d50cd7b6b795a.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "犹太式鸡肝酱": {
+    "image": "/assets/cover-ai-2a9ba074e781d522.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "猪肉烩酸菜": {
+    "image": "/assets/cover-ai-e5ade400f0522de8.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "瑞典酸黄瓜鲱鱼卷": {
+    "image": "/assets/cover-ai-c14aac09aa743862.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "甜椒黄瓜沙拉": {
+    "image": "/assets/cover-ai-7105030cd2c31ac2.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "甜辣烤全翅": {
+    "image": "/assets/cover-ai-920ea26814a77099.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "生汆丸子汤": {
+    "image": "/assets/cover-ai-cebcbb1a38726e18.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "番茄橄榄素意面": {
+    "image": "/assets/cover-ai-68f1e41352aac604.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "番茄橄榄青豆沙拉": {
+    "image": "/assets/cover-ai-ca02020c3cacf233.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "番茄烤巨豆": {
+    "image": "/assets/cover-intl-real-18358.jpg",
+    "photoCredit": "Hevesli · Public domain · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Gigandes_plaki.jpg"
+  },
+  "番茄牛肉火腿饺子": {
+    "image": "/assets/cover-ai-144368c26322ec60.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "番茄牛肉蛋花汤": {
+    "image": "/assets/cover-ai-da6a30f12bfe66f0.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "白菜猪肉炖粉条": {
+    "image": "/assets/cover-ai-9b4891c5d94595da.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "白萝卜丝清汤": {
+    "image": "/assets/cover-ai-3cc9bad93d7d1e0d.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "白葡萄酒蛋奶酱桃子": {
+    "image": "/assets/cover-ai-13e168363f4fcbd9.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "白葡萄酒鼠尾草香煎鸡胸肉": {
+    "image": "/assets/cover-ai-d693fcafe0b8acbe.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "皮蛋豆腐": {
+    "image": "/assets/cover-ai-5a67508c4cc255e0.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "科孚岛风味蒜香小牛肉": {
+    "image": "/assets/cover-intl-real-56103.jpg",
+    "photoCredit": "ΣΠ.Δ · CC0 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:%CE%A3%CE%BF%CF%86%CF%81%CE%AF%CF%84%CE%BF.jpg"
+  },
+  "空气炸锅脆皮现腌炸鸡": {
+    "image": "/assets/cover-ai-bc953c6163d9317b.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "空气炸锅面包片": {
+    "image": "/assets/cover-ai-7ff04f0404da9ba3.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "立陶宛酸莓面包红酒肉桂果汤": {
+    "image": "/assets/cover-ai-71d3c7494932c536.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "米粥": {
+    "image": "/assets/cover-ai-d8b12906bfc0421b.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "粉蒸肉": {
+    "image": "/assets/cover-htc-real-8c0e7ce3c3aca9.jpg",
+    "photoCredit": "Ruocaled · CC BY 2.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by/2.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:%E7%B2%89%E8%92%B8%E8%82%89.jpg"
+  },
+  "糖醋排骨": {
+    "image": "/assets/htc-finished-cbd70ae75f5616.jpg",
+    "photoCredit": "原方成品图 · HowToCook 贡献者 · Unlicense",
+    "photoLicense": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE",
+    "photoSource": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/meat_dish/%E7%B3%96%E9%86%8B%E6%8E%92%E9%AA%A8/2.jpeg"
+  },
+  "糖醋里脊": {
+    "image": "/assets/cover-ai-2bb2a101e0b09d1b.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "素炒豆角": {
+    "image": "/assets/cover-ai-feb3fb55a37d0e41.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "紫色激情鸡尾酒": {
+    "image": "/assets/cover-ai-af5e938452601780.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "紫菜蛋花汤": {
+    "image": "/assets/cover-ai-98939f1898ec8da3.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "红柚蛋糕": {
+    "image": "/assets/cover-ai-d91d68b6c27fc34f.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "红烧冬瓜": {
+    "image": "/assets/htc-finished-08608f3416610b.jpg",
+    "photoCredit": "原方成品图 · HowToCook 贡献者 · Unlicense",
+    "photoLicense": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE",
+    "photoSource": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/vegetable_dish/%E7%BA%A2%E7%83%A7%E5%86%AC%E7%93%9C/2.jpeg"
+  },
+  "红烧茄子": {
+    "image": "/assets/cover-ai-22cd31c7f9293e74.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "红烧鱼": {
+    "image": "/assets/cover-ai-e54f549306daf7c9.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "红烧鱼头": {
+    "image": "/assets/cover-ai-d93288e0e0a7fed6.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "红烧鸡翅": {
+    "image": "/assets/cover-ai-7e9f4c552f487ae2.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "红芸豆拌饭": {
+    "image": "/assets/cover-ai-bc9bb7a38029fe87.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "罗宋汤": {
+    "image": "/assets/cover-ai-5ea162e6c3eb6dd2.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "美式炒蛋": {
+    "image": "/assets/cover-ai-4adbdd5cb86ba596.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "老干妈拌面": {
+    "image": "/assets/cover-ai-58980a0e2586ec9a.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "肉桂糖渍杏仁": {
+    "image": "/assets/cover-intl-real-62938.jpg",
+    "photoCredit": "User:Mattes · Public domain · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Gebrannte_Mandeln.JPG"
+  },
+  "肉桂茴香烤羊肉": {
+    "image": "/assets/cover-ai-73f95167c97dc75a.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "肉蛋盖饭": {
+    "image": "/assets/cover-ai-832b7eb9e09cdc89.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "肉蟹煲": {
+    "image": "/assets/cover-ai-37d38e1c481b5fe0.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "肉饼炖蛋": {
+    "image": "/assets/cover-ai-af8cd3c6279389f5.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "胡萝卜甜糕": {
+    "image": "/assets/cover-ai-b1b3bd0b1a5f845a.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "脆皮豆腐": {
+    "image": "/assets/cover-ai-65121f71d104d8c2.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "腊八粥": {
+    "image": "/assets/cover-htc-real-5a2c9a379a0e99.jpg",
+    "photoCredit": "bfishadow · CC BY 2.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by/2.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Laba_Congee._After.jpg"
+  },
+  "腐乳肉": {
+    "image": "/assets/cover-ai-88da95b14788e96d.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "芥末奶酪酱猪里脊": {
+    "image": "/assets/cover-ai-8c14505d0925e4f9.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "芦笋菠萝鸡肉沙拉": {
+    "image": "/assets/cover-ai-d6eaeb8d7b5e2403.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "苹果酒炖梨": {
+    "image": "/assets/cover-ai-a140b50f9ec74159.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "茄子炖土豆": {
+    "image": "/assets/cover-ai-0ad956e06b18ff2c.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "茭白炒肉": {
+    "image": "/assets/htc-finished-2794bb4f8bf06a.jpg",
+    "photoCredit": "原方成品图 · HowToCook 贡献者 · Unlicense",
+    "photoLicense": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE",
+    "photoSource": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/meat_dish/%E8%8C%AD%E7%99%BD%E7%82%92%E8%82%89/2.jpeg"
+  },
+  "茴香科林特葡萄干沙拉": {
+    "image": "/assets/cover-ai-2cc367163566c809.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "茶叶蛋": {
+    "image": "/assets/cover-htc-real-d50a0dad88f865.jpg",
+    "photoCredit": "Daniela Eftimova · CC BY-SA 4.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Tea_eggs_3.jpg"
+  },
+  "草莓免烤芝士蛋糕": {
+    "image": "/assets/cover-ai-7629e6ca696dac70.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "草莓冰淇淋": {
+    "image": "/assets/cover-htc-real-6b75b32aab35ae.jpg",
+    "photoCredit": "Lotus Head from Johannesburg · CC BY-SA 3.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Strawberry_Ice_Cream_with_Strawberries_01.jpg"
+  },
+  "草莓奶油冰冻甜点": {
+    "image": "/assets/cover-ai-45fa3cdfd100981b.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "草莓柠檬水": {
+    "image": "/assets/cover-intl-real-55025.jpg",
+    "photoCredit": "Katie from UNITED STATES · CC BY 2.0 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/licenses/by/2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Four_ingredient_strawberry_lemonade_1_(9163342512).jpg"
+  },
+  "荔枝肉": {
+    "image": "/assets/htc-finished-8bc9a6ded48ad6.jpg",
+    "photoCredit": "原方成品图 · HowToCook 贡献者 · Unlicense",
+    "photoLicense": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE",
+    "photoSource": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/meat_dish/%E8%8D%94%E6%9E%9D%E8%82%89/7.jpeg"
+  },
+  "莴笋叶煎饼": {
+    "image": "/assets/htc-finished-5ef97219334d04.jpg",
+    "photoCredit": "原方成品图 · HowToCook 贡献者 · Unlicense",
+    "photoLicense": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE",
+    "photoSource": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/vegetable_dish/%E8%8E%B4%E7%AC%8B%E5%8F%B6%E7%85%8E%E9%A5%BC/3.jpeg"
+  },
+  "菠菜白酱比目鱼": {
+    "image": "/assets/cover-ai-b6009b0a3d87cd28.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "菠菜黄油三文鱼": {
+    "image": "/assets/cover-ai-9d53f3181fdb4f90.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "菠萝橘子鸡肉杯沙拉": {
+    "image": "/assets/cover-ai-50edf693b357ad6d.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "菠萝鲜果杯": {
+    "image": "/assets/cover-ai-02955dcd0cf2b9f8.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "萝卜炖羊排": {
+    "image": "/assets/cover-ai-ba244d56c92b26b9.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "萨莫吉希亚带壳鸡蛋沙拉": {
+    "image": "/assets/cover-ai-9f3849ac62ec3691.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "葡萄干奶酪酥皮派": {
+    "image": "/assets/cover-ai-b0f63c49b77c7f9d.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "葡萄干粗麦粉海绵蛋糕": {
+    "image": "/assets/cover-ai-5c03660b861b1ae8.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "葡萄牙酸菜土豆橄榄油芝士浓汤": {
+    "image": "/assets/cover-ai-90e5e72a412ec4b0.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "葱油桂鱼": {
+    "image": "/assets/cover-htc-real-2312f88d55ee18.jpg",
+    "photoCredit": "HowToCook 贡献者 · 原方成品照片，已缩放 · Unlicense",
+    "photoLicense": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE",
+    "photoSource": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/aquatic/%E8%91%B1%E6%B2%B9%E6%A1%82%E9%B1%BC/%E8%91%B1%E6%B2%B9%E6%A1%82%E9%B1%BC.jpg"
+  },
+  "葱烧鸡腿": {
+    "image": "/assets/cover-ai-f97d1af261ef3fb6.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "葱煎豆腐": {
+    "image": "/assets/cover-ai-9e95ee89d0916910.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "蒜苔炒肉末": {
+    "image": "/assets/cover-ai-cc3ca8209ccdab76.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "蒜蓉虾": {
+    "image": "/assets/htc-finished-1f6f549e975001.jpg",
+    "photoCredit": "原方成品图 · HowToCook 贡献者 · Unlicense",
+    "photoLicense": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE",
+    "photoSource": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/aquatic/%E8%92%9C%E8%93%89%E8%99%BE/2.jpeg"
+  },
+  "蒜蓉西兰花": {
+    "image": "/assets/cover-ai-fc442a39113bf66d.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "蒜香法棍面包": {
+    "image": "/assets/cover-intl-real-62522.jpg",
+    "photoCredit": "Popo le Chien · CC BY-SA 3.0 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Garlicbread.jpg"
+  },
+  "蒜香龙蒿炒鸡胸": {
+    "image": "/assets/cover-ai-c97e464dbf18d920.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "蒲烧茄子": {
+    "image": "/assets/cover-ai-863f73819650f735.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "蒸花卷": {
+    "image": "/assets/cover-ai-b3d74cbeb73eb58b.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "蓝纹奶酪青葱汤": {
+    "image": "/assets/cover-ai-81837dccb5b11ae4.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "蔬菜红咖喱饭": {
+    "image": "/assets/cover-ai-853146669bc5802f.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "虎皮肘子": {
+    "image": "/assets/cover-ai-d965360098f71b5a.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "蚂蚁上树": {
+    "image": "/assets/cover-ai-87302a7ebe4a9283.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "蚝油三鲜菇": {
+    "image": "/assets/htc-finished-b76b1cd9b4f8a3.jpg",
+    "photoCredit": "原方成品图 · HowToCook 贡献者 · Unlicense",
+    "photoLicense": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE",
+    "photoSource": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/vegetable_dish/%E8%9A%9D%E6%B2%B9%E4%B8%89%E9%B2%9C%E8%8F%87/2.jpeg"
+  },
+  "蚝油生菜": {
+    "image": "/assets/cover-ai-b0e15e9d418cc0fe.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "蛋包饭": {
+    "image": "/assets/cover-htc-real-826b21d5e1925c.jpg",
+    "photoCredit": "Michael Sean Gallagher · CC BY-SA 2.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Omurice_1.jpg"
+  },
+  "蛋炒饭": {
+    "image": "/assets/cover-htc-real-44344d1e6db2b0.jpg",
+    "photoCredit": "Tofu fighting · CC BY-SA 4.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Egg_Fried_Rice_from_a_Chinese_Home.jpg"
+  },
+  "蛋煎糍粑": {
+    "image": "/assets/cover-ai-296f3b136d1428b6.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "蛋酒": {
+    "image": "/assets/cover-intl-real-13760.jpg",
+    "photoCredit": "Dinner Series · CC BY 2.0 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/licenses/by/2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Eggnog2.jpg"
+  },
+  "蛏抱蛋": {
+    "image": "/assets/htc-finished-398c137c78f219.jpg",
+    "photoCredit": "原方成品图 · HowToCook 贡献者 · Unlicense",
+    "photoLicense": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE",
+    "photoSource": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/aquatic/%E8%9B%8F%E6%8A%B1%E8%9B%8B/3.jpeg"
+  },
+  "蜂蜜橙汁香蕉": {
+    "image": "/assets/cover-ai-6bead72ba0cf476e.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "蜂蜜肉桂杏仁酸奶甜点": {
+    "image": "/assets/cover-ai-e7a371b74628a726.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "螺蛳粉": {
+    "image": "/assets/cover-htc-real-748c76a3e05c9e.jpg",
+    "photoCredit": "N509FZ · CC BY-SA 4.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Luosifen_at_Guangya%2C_Liuzhou_%2820190420141814%29.jpg"
+  },
+  "血橙雪芭": {
+    "image": "/assets/cover-ai-6db928ab55d045c6.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "血浆鸭": {
+    "image": "/assets/cover-htc-real-37e217eeeafaa5.jpg",
+    "photoCredit": "HowToCook 贡献者 · 原方成品照片，已缩放 · Unlicense",
+    "photoLicense": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE",
+    "photoSource": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/meat_dish/%E8%A1%80%E6%B5%86%E9%B8%AD/%E8%A1%80%E6%B5%86%E9%B8%AD%28%E5%BE%AE%E8%BE%A3%29.jpg"
+  },
+  "西式菊苣大葱蒜蓉牛奶蔬菜浓汤": {
+    "image": "/assets/cover-ai-947aec92ce007522.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "西班牙彩椒橙汁鸡块": {
+    "image": "/assets/cover-ai-13f25f51d0341b31.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "西班牙番茄沙拉": {
+    "image": "/assets/cover-intl-real-18625.jpg",
+    "photoCredit": "U.S. Department of Agriculture · Public domain · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Spanish_Tomato_Salad_2.jpg"
+  },
+  "西班牙白芸豆糙米饭": {
+    "image": "/assets/cover-ai-b6e81dd8e647a7aa.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "西班牙白豆红椒罗勒奶油汤": {
+    "image": "/assets/cover-ai-fed3c04830d050c1.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "西班牙风味羊奶酪馅饼": {
+    "image": "/assets/cover-ai-25b49ece94a0229e.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "西红柿鸡蛋挂面": {
+    "image": "/assets/htc-finished-484c072949a0e3.jpg",
+    "photoCredit": "原方成品图 · HowToCook 贡献者 · Unlicense",
+    "photoLicense": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE",
+    "photoSource": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/staple/%E8%A5%BF%E7%BA%A2%E6%9F%BF%E9%B8%A1%E8%9B%8B%E6%8C%82%E9%9D%A2/tomatoNoodle.jpg"
+  },
+  "西葫芦烤花生沙拉": {
+    "image": "/assets/cover-ai-7120232c918e9a68.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "覆盆子酒烤梨配坚果": {
+    "image": "/assets/cover-ai-7afa98227158766a.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "豆角焖面": {
+    "image": "/assets/cover-ai-880c973b13c853e2.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "豉汁排骨": {
+    "image": "/assets/cover-ai-70053a812c6ea17c.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "辣椒炒肉": {
+    "image": "/assets/cover-ai-441ae8290da6999c.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "酥皮布里奶酪配法棍吐司": {
+    "image": "/assets/cover-ai-eb5e373024cdeae8.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "酱炖蟹": {
+    "image": "/assets/cover-ai-c55775aacc98cd3f.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "酸奶柠檬芝麻菜沙拉": {
+    "image": "/assets/cover-ai-fb415c1742b7768d.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "酸豆红酒烩牛肉片": {
+    "image": "/assets/cover-ai-bdd1dd5360b6c7c9.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "酸辣蕨根粉": {
+    "image": "/assets/cover-ai-fb291cd61b3d6779.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "醪糟小汤圆": {
+    "image": "/assets/cover-ai-95d6553f3efefcff.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "金枪鱼番茄洋葱意面": {
+    "image": "/assets/cover-intl-real-14458.jpg",
+    "photoCredit": "Miyuki Meinaka · CC BY-SA 4.0 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Spaghetti_with_skipjack_tuna_sauce.jpg"
+  },
+  "金枪鱼米饭沙拉": {
+    "image": "/assets/cover-ai-cdbcb446e118d3e0.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "金枪鱼酱三明治": {
+    "image": "/assets/cover-ai-21a275e4c8cc745d.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "金针菇日本豆腐煲": {
+    "image": "/assets/cover-ai-69dbc9993d5d0548.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "金针菇汤": {
+    "image": "/assets/cover-ai-101f06172366a652.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "金钱蛋": {
+    "image": "/assets/cover-ai-80cc5ff270688017.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "长岛冰茶": {
+    "image": "/assets/cover-htc-real-9f453971e46dab.jpg",
+    "photoCredit": "Eduardo Quagliato · CC BY 2.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by/2.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Long_Island_Iced_Teas.jpg"
+  },
+  "阿拉贡式火腿橄榄炖猪肉": {
+    "image": "/assets/cover-ai-c8b1387867a3fff9.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "陕北熬豆角": {
+    "image": "/assets/cover-ai-bc5cfd13963c9312.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "雷椒皮蛋": {
+    "image": "/assets/cover-ai-fb3273787406674f.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "青柠薄荷汽水": {
+    "image": "/assets/cover-ai-474914c801e968be.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "青椒土豆炒肉": {
+    "image": "/assets/cover-htc-real-3ad2aa3c1a4a0c.jpg",
+    "photoCredit": "HowToCook 贡献者 · 原方成品照片，已缩放 · Unlicense",
+    "photoLicense": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/LICENSE",
+    "photoSource": "https://github.com/Anduin2017/HowToCook/blob/58c1b9af7900a9489c340bca39ef94a9a62314b1/dishes/meat_dish/%E9%9D%92%E6%A4%92%E5%9C%9F%E8%B1%86%E7%82%92%E8%82%89/%E9%9D%92%E6%A4%92%E5%9C%9F%E8%B1%86%E7%82%92%E8%82%89.jpg"
+  },
+  "青豆蔓越莓素食沙拉": {
+    "image": "/assets/cover-ai-a791504dea396004.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "面糊炸香肠": {
+    "image": "/assets/cover-intl-real-21803.jpg",
+    "photoCredit": "TwinBoo · CC BY 4.0 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/licenses/by/4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Battered_sausage_Whitby.jpg"
+  },
+  "韩国麻药鸡蛋": {
+    "image": "/assets/cover-ai-59187688eea778b0.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "韭菜炒蛋": {
+    "image": "/assets/cover-ai-9fd15acdfe901032.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "韭菜盒子": {
+    "image": "/assets/cover-htc-real-be45c4c10a23fe.jpg",
+    "photoCredit": "Vesekskiy · CC BY-SA 4.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Jiucai_Hezi_20260606.jpg"
+  },
+  "香干肉丝": {
+    "image": "/assets/cover-ai-1c4c5f0bdd33effa.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "香料葡萄酒水果沙拉": {
+    "image": "/assets/cover-ai-057874a9d7aa0c7d.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "香草冰淇淋": {
+    "image": "/assets/cover-intl-real-55039.jpg",
+    "photoCredit": "a.pasquier from bellingham, washington · CC BY-SA 2.0 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Vanilla_bean_ice_cream_(3086700978).jpg"
+  },
+  "香草糖霜海绵饼干": {
+    "image": "/assets/cover-ai-6fd81620399d7d89.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "香草蛋黄酱鸡蛋牛油果沙拉": {
+    "image": "/assets/cover-ai-087cb85b28f77ff7.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "香蕉奶昔": {
+    "image": "/assets/cover-intl-real-2720.jpg",
+    "photoCredit": "Regina Gbolo · CC0 · 成品参考（已缩小）",
+    "photoLicense": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Banana_milkshake.jpg"
+  },
+  "魔芋蛋糕": {
+    "image": "/assets/cover-ai-7833dd94ee750a99.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "魔鬼辣味意面": {
+    "image": "/assets/cover-ai-3c4b612ee0163dda.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "鲜番茄慕斯酥皮挞": {
+    "image": "/assets/cover-ai-36ce82341ee1bf74.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "鲜肉烧卖": {
+    "image": "/assets/cover-ai-dcf8efd3db3dca9c.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "鸡油菌帕尔马火腿蝴蝶面沙拉": {
+    "image": "/assets/cover-ai-b7ebbcb8587c41e2.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "鸡肉肉桂菠菜汤": {
+    "image": "/assets/cover-ai-40b601b294349795.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "鸡蛋三明治": {
+    "image": "/assets/cover-ai-b6c8fc2b855f8c32.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "鸡蛋火腿炒黄瓜": {
+    "image": "/assets/cover-ai-242a4dac3d37d38a.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "鸡蛋花": {
+    "image": "/assets/cover-ai-9bc244573700ead1.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "鹰嘴豆炸饼": {
+    "image": "/assets/cover-htc-real-c6577319a075a7.jpg",
+    "photoCredit": "Reema Jalihal · CC BY-SA 4.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Chole_Bhature-01.jpg"
+  },
+  "麻油拌面": {
+    "image": "/assets/cover-ai-3252a441c068e535.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "麻辣减脂荞麦面": {
+    "image": "/assets/cover-ai-c7276941f39e233e.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "麻辣香锅": {
+    "image": "/assets/cover-htc-real-44e0fa5ae2aeba.jpg",
+    "photoCredit": "我乃野云鹤 · CC BY-SA 4.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Ma_La_Xiang_Guo.jpg"
+  },
+  "黄油鸡": {
+    "image": "/assets/cover-htc-real-07de7ef24c47f9.jpg",
+    "photoCredit": "cyclonebill from Copenhagen · CC BY-SA 2.0 · 成品参考，已缩放",
+    "photoLicense": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Butter_chicken_%288195914361%29.jpg"
+  },
+  "黄焖鸡": {
+    "image": "/assets/cover-ai-35f0e27394f311fc.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "黄瓜炒肉": {
+    "image": "/assets/cover-ai-a59280a1786721c0.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "黄瓜皮蛋汤": {
+    "image": "/assets/cover-ai-8268e38b36a27434.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "黄金球橙子果泥": {
+    "image": "/assets/cover-ai-0a4cc5309343244b.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  },
+  "黑果腺肋花楸面包布丁": {
+    "image": "/assets/cover-ai-2cf9c28b68e5b107.jpg",
+    "photoCredit": "AI 生成 · 成品示意图",
+    "photoLicense": "",
+    "photoSource": ""
+  }
+}

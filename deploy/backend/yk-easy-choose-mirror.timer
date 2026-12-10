@@ -1,0 +1,10 @@
+[Unit]
+Description=每分钟同步点饼点酱菜谱和文案
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=1min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

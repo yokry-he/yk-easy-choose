@@ -1,0 +1,14 @@
+services:
+  web:
+    environment:
+      YK_DB_ENGINE: ${YK_PRIMARY_ENGINE:-mysql}
+      YK_DB_HOST: ${YK_PRIMARY_HOST:-mysql}
+      YK_DB_PASSWORD_FILE: /run/secrets/${YK_PRIMARY_PASSWORD_FILE:-mysql_password}
+      YK_STANDBY_ENGINE: ${YK_STANDBY_ENGINE:-postgresql}
+      YK_STANDBY_HOST: ${YK_STANDBY_HOST:-postgres}
+      YK_STANDBY_PASSWORD_FILE: /run/secrets/${YK_STANDBY_PASSWORD_FILE:-postgres_password}
+    secrets:
+      - postgres_password
+secrets:
+  postgres_password:
+    file: ./.secrets/postgres-app

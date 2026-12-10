@@ -1,0 +1,12 @@
+{
+  "pages": ["pages/main/index", "pages/recommend/index", "pages/dish/index", "pages/recipe/index", "pages/delivery/index"],
+  "subPackages": [{ "root": "subpackages/avatars", "pages": ["index"] }],
+  "window": {
+    "navigationBarTitleText": "点饼点酱",
+    "navigationBarBackgroundColor": "#faf7ef",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#faf7ef"
+  },
+  "darkmode": true,
+  "style": "v2"
+}

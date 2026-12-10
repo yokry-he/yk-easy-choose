@@ -1,0 +1,35 @@
+name: yk-easy-choose-pg
+services:
+  postgres:
+    image: ${YK_POSTGRES_IMAGE:-postgres:17.12-bookworm}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: easy_choose
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_root
+    secrets:
+      - postgres_root
+      - postgres_app
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-app.sh:/docker-entrypoint-initdb.d/10-init-app.sh:ro
+    networks:
+      - catalog_db
+    healthcheck:
+      test: [CMD-SHELL, 'PGPASSWORD="$$(cat /run/secrets/postgres_app)" psql -h 127.0.0.1 -U easy_choose -d easy_choose -Atc "SELECT 1" >/dev/null']
+      interval: 10s
+      timeout: 5s
+      start_period: 25s
+      retries: 5
+    logging:
+      driver: local
+networks:
+  catalog_db:
+    external: true
+    name: yk-easy-choose-db_default
+volumes:
+  postgres_data:
+secrets:
+  postgres_root:
+    file: ./.secrets/postgres-root
+  postgres_app:
+    file: ./.secrets/postgres-app

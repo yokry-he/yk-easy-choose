@@ -1,0 +1,10 @@
+[Unit]
+Description=点饼点酱菜谱主备复制
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/yk-easy-choose-web
+ExecStart=/usr/bin/flock -x /run/lock/yk-easy-choose-mirror.lock /usr/bin/docker compose -f compose.yaml -f compose.standby.yaml exec -T web python manage.py mirror_catalog --source default --target standby
+TimeoutStartSec=90
