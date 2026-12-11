@@ -222,7 +222,7 @@ export const defaultCopy = {
   eraseDeviceDataHint: "将删除历史、清单、喜欢的菜、黑名单、忌口和备料记录，并恢复默认主题和头像形象。",
   eraseConfirm: "确认清除",
   done: "完成",
-  version: "1.0.1",
+  version: "1.0.0",
   previewTitle: "微信小程序交互预览",
   homeBannerLabel: "首页横幅",
   homeBannerDuo: "双侠蘸饼",
@@ -355,7 +355,7 @@ export function resolveUiConfig(overrides?: unknown) {
   // 历史发布快照和本机缓存可能带有原型的默认名称和版本。
   if (previousBrandNames.includes(text.brand)) text.brand = defaultCopy.brand
   if (previousBrandNames.some(name => text.sheetAbout === `关于${name}`)) text.sheetAbout = defaultCopy.sheetAbout
-  if (['0.1.0', '1.0.0'].includes(text.version)) text.version = defaultCopy.version
+  if (['0.1.0', '1.0.1'].includes(text.version)) text.version = defaultCopy.version
   if (text.profileHeading === '我的用餐偏好') text.profileHeading = defaultCopy.profileHeading
   if (text.restrictionHint === '选中要避开的食材，立即应用到抽菜、菜库和清单。按示例配方筛选，实际用料请自行核实。') {
     text.restrictionHint = defaultCopy.restrictionHint
