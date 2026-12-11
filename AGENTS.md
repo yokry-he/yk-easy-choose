@@ -18,4 +18,4 @@
 - 启动方式为微信开发者工具导入根目录，或用浏览器打开 preview/index.html；本地服务命令见 README。回归至少覆盖抽选、收藏、跨页面修改忌口、已收藏菜冲突、主题切换及持久化。
 - 菜谱后台在 backend，使用 Django 5.2。管理员的草稿与发布快照保存在独立字段，公开目录只从发布指针读取，后台改动须覆盖权限、下架和兼容。小程序通过 online-catalog 校验统一目录后更新，本机旧数据须可回退。
 - 微信登录由 Django 服务器换取 OpenID，使用独立的 Bearer 会话。凭据由部署主机注入，普通和生产的会话分开管理。定位只在真实附近商家功能接入后申请并调用。
-- 后端本地可用 SQLite，运行 `python backend/manage.py test catalog`。普通后端用 `deploy/backend/compose.yaml`，生产服务叠加 `compose.prod.yaml`。真机开发版和体验版读普通目录，正式版及生产分支的微信模拟器读 `/prod/` 下的生产目录。两个环境各有后台、MySQL 逻辑库和图片卷。部署和回退见 `docs/微信小程序首发图文手册.md`。
+- 后端本地可用 SQLite，运行 `python backend/manage.py test catalog`。普通后端用 `deploy/backend/compose.yaml`，生产服务叠加 `compose.prod.yaml`。普通构建的开发版和体验版读取普通目录。生产构建的开发、体验和正式版，以及普通构建的正式版，均使用 `/prod/` 下的目录和登录接口。两个环境各有后台、MySQL 逻辑库和图片卷。部署和回退见 `docs/微信小程序首发图文手册.md`。

@@ -34,7 +34,7 @@ function catalog(version = '1') {
   })
 }
 
-test('微信版本决定目录，生产构建和正式版关闭模拟外卖', () => {
+test('生产构建的开发、体验和正式版均连接生产，普通构建继续区分微信版本', () => {
   const source = readFileSync(resolve(__dirname, '../miniprogram/runtime-config.js'), 'utf8')
   for (const productionBuild of [false, true]) {
     for (const [envVersion, expectedUrl, preview] of [
@@ -43,7 +43,7 @@ test('微信版本决定目录，生产构建和正式版关闭模拟外卖', ()
       ['release', 'https://yokry.com/prod/api/v1/catalog/', false],
       [undefined, '', false]
     ]) {
-      for (const platform of ['ios', 'devtools']) {
+      for (const platform of ['ios', 'android', 'devtools']) {
         const module = { exports: {} }
         const wx = {
           getAccountInfoSync: () => ({ miniProgram: { envVersion } }),
@@ -51,10 +51,10 @@ test('微信版本决定目录，生产构建和正式版关闭模拟外卖', ()
         }
         const script = source.replace(/const productionBuild = (false|true)/, 'const productionBuild = ' + productionBuild)
         runInNewContext(script, { module, wx })
-        const simulatorProduction = productionBuild && envVersion === 'develop' && platform === 'devtools'
-        const expectedCatalog = simulatorProduction ? 'https://yokry.com/prod/api/v1/catalog/' : expectedUrl
-        assert.equal(module.exports.catalogUrl, expectedCatalog)
-        assert.equal(module.exports.accountUrl, expectedCatalog.replace(/catalog\/$/, 'auth/'))
+        const expectedCatalog = productionBuild && envVersion ? 'https://yokry.com/prod/api/v1/catalog/' : expectedUrl
+        const environment = `${productionBuild ? '生产' : '普通'}构建 · ${envVersion} · ${platform}`
+        assert.equal(module.exports.catalogUrl, expectedCatalog, environment)
+        assert.equal(module.exports.accountUrl, expectedCatalog.replace(/catalog\/$/, 'auth/'), environment)
         assert.equal(module.exports.demoDelivery, !productionBuild && preview)
       }
     }
@@ -104,14 +104,14 @@ test('旧目录中的默认品牌和版本升级到当前文案，自定义文�
   const model = new Model(undefined, { text: { brand: '点兵点将', sheetAbout: '关于点兵点将', version: '0.1.0' } })
   assert.equal(model.copy.brand, '点饼点酱')
   assert.equal(model.copy.sheetAbout, '关于点饼点酱')
-  assert.equal(model.copy.version, '1.0.1')
+  assert.equal(model.copy.version, '1.0.0')
 
   const data = catalog()
-  Object.assign(data.uiConfig.text, { brand: '河为灰-点冰点酱', sheetAbout: '关于点冰点酱', version: '1.0.0' })
+  Object.assign(data.uiConfig.text, { brand: '河为灰-点冰点酱', sheetAbout: '关于点冰点酱', version: '1.0.1' })
   model.setCatalog(parse(data))
   assert.equal(model.copy.brand, '点饼点酱')
   assert.equal(model.copy.sheetAbout, '关于点饼点酱')
-  assert.equal(model.copy.version, '1.0.1')
+  assert.equal(model.copy.version, '1.0.0')
   assert.equal(model.copy.homeTitle, '本周新菜单')
 
   model.setUiConfig({ text: { brand: '家常菜单', sheetAbout: '关于家常菜单' } })
