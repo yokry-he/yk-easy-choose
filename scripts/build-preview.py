@@ -9,7 +9,7 @@ MP = ROOT / 'miniprogram'
 PAGE = MP / 'pages/main'
 AVATAR_PAGE = MP / 'subpackages/avatars'
 TAGS = {'view':'div','block':'','text':'span','image':'img','input':'input','button':'button','scroll-view':'div',
-        'select':'select','option':'option'}
+        'select':'select','option':'option','form':'form','label':'label'}
 
 
 def literal(value):

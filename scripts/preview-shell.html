@@ -89,6 +89,10 @@ function render(keepDeck=''){
    libraryRequest?.controller.abort();libraryRequest=undefined;
  }
  data.libraryLoading=Boolean(libraryRequest);
+ data.accountAvailable=false;
+ data.accountSignedIn=false;
+ data.accountNickname='';
+ data.accountAvatar='';
  if(data.sheet==='avatars')Object.assign(data,{avatarGroups,avatarSaveLabel:data.copy.avatarDownload,savingAvatar:'',avatarPermissionDenied:''});
  document.title=data.copy.brand+' · '+data.copy.previewTitle;
  if(document.body.dataset.theme!==data.themeClass){
@@ -116,11 +120,10 @@ function render(keepDeck=''){
   else if(dlg&&before!==dlg.dataset.sheet){if(!before)opener=[focusKey,focusValue];dlg.querySelector('.dismiss').focus({preventScroll:true})}
   else if(before&&!dlg&&opener){buttons.find(b=>b.dataset.action===opener[0]&&b.dataset.value===opener[1])?.focus({preventScroll:true})}
   else if(focusKey){
-    const matching=active.matches('.row-blacklist-button')
-      ? buttons.find(button=>button.matches('.row-blacklist-button')&&button.dataset.value===focusValue&&
-        button.dataset.entry===active.dataset.entry)||renderedLibrary
-      : buttons.find(button=>button.dataset.action===focusKey&&button.dataset.value===focusValue);
-    const next=matching|| (focusKey==='prepCheck'?(app.querySelector('.prep-check:not([disabled])')||app.querySelector('.prep-filter'))
+    const matching=buttons.find(button=>button.dataset.action===focusKey&&button.dataset.value===focusValue);
+    const blacklistAction=active.closest('.food-row')&&(focusKey==='blacklistAdd'||focusKey==='blacklistRemove');
+    const next=matching|| (blacklistAction?(renderedLibrary||renderedActivity)
+      :focusKey==='prepCheck'?(app.querySelector('.prep-check:not([disabled])')||app.querySelector('.prep-filter'))
       :focusKey==='removeCustomRestriction'?app.querySelector('.custom-restriction-input'):null);
     next?.focus({preventScroll:true});
   }

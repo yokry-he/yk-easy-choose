@@ -43,11 +43,20 @@ test('微信版本决定目录，生产构建和正式版关闭模拟外卖', ()
       ['release', 'https://yokry.com/prod/api/v1/catalog/', false],
       [undefined, '', false]
     ]) {
-      const module = { exports: {} }
-      const wx = { getAccountInfoSync: () => ({ miniProgram: { envVersion } }) }
-      runInNewContext(source.replace(/const productionBuild = (false|true)/, 'const productionBuild = ' + productionBuild), { module, wx })
-      assert.equal(module.exports.catalogUrl, expectedUrl, envVersion)
-      assert.equal(module.exports.demoDelivery, !productionBuild && preview, envVersion)
+      for (const platform of ['ios', 'devtools']) {
+        const module = { exports: {} }
+        const wx = {
+          getAccountInfoSync: () => ({ miniProgram: { envVersion } }),
+          getDeviceInfo: () => ({ platform })
+        }
+        const script = source.replace(/const productionBuild = (false|true)/, 'const productionBuild = ' + productionBuild)
+        runInNewContext(script, { module, wx })
+        const simulatorProduction = productionBuild && envVersion === 'develop' && platform === 'devtools'
+        const expectedCatalog = simulatorProduction ? 'https://yokry.com/prod/api/v1/catalog/' : expectedUrl
+        assert.equal(module.exports.catalogUrl, expectedCatalog)
+        assert.equal(module.exports.accountUrl, expectedCatalog.replace(/catalog\/$/, 'auth/'))
+        assert.equal(module.exports.demoDelivery, !productionBuild && preview)
+      }
     }
   }
 })
@@ -91,17 +100,18 @@ test('原始三道菜仅在目录仍引用旧配图时改用新的随包封面',
   }
 })
 
-test('旧目录中的历史默认品牌和版本升级到首发文案，自定义文案仍然生效', () => {
+test('旧目录中的默认品牌和版本升级到当前文案，自定义文案仍然生效', () => {
   const model = new Model(undefined, { text: { brand: '点兵点将', sheetAbout: '关于点兵点将', version: '0.1.0' } })
   assert.equal(model.copy.brand, '点饼点酱')
   assert.equal(model.copy.sheetAbout, '关于点饼点酱')
-  assert.equal(model.copy.version, '1.0.0')
+  assert.equal(model.copy.version, '1.0.1')
 
   const data = catalog()
-  Object.assign(data.uiConfig.text, { brand: '河为灰-点冰点酱', sheetAbout: '关于点冰点酱' })
+  Object.assign(data.uiConfig.text, { brand: '河为灰-点冰点酱', sheetAbout: '关于点冰点酱', version: '1.0.0' })
   model.setCatalog(parse(data))
   assert.equal(model.copy.brand, '点饼点酱')
   assert.equal(model.copy.sheetAbout, '关于点饼点酱')
+  assert.equal(model.copy.version, '1.0.1')
   assert.equal(model.copy.homeTitle, '本周新菜单')
 
   model.setUiConfig({ text: { brand: '家常菜单', sheetAbout: '关于家常菜单' } })
@@ -293,8 +303,8 @@ test('下架后历史索引和名称保留，无法再从历史、清单或推�
   assert(!restarted.view().recommendCards.some(card => card.id === onlineId))
 })
 
-function nativePage(storage, catalogUrl = endpoint, { route = 'main', options = {}, demoDelivery = true } = {}) {
-  const app = {}, requests = [], data = {}, navigations = [], clipboard = [], navigationTitles = [], toasts = []
+function nativePage(storage, catalogUrl = endpoint, { route = 'main', options = {}, demoDelivery = true, accountUrl = '', allowPrivacy = true } = {}) {
+  const app = {}, requests = [], data = {}, navigations = [], clipboard = [], navigationTitles = [], toasts = [], authCalls = []
   const timers = new Map()
   let nextTimer = 0
   const controller = { exports: {} }
@@ -304,6 +314,13 @@ function nativePage(storage, catalogUrl = endpoint, { route = 'main', options = 
     removeStorageSync: key => storage.delete(key),
     getSystemInfoSync: () => ({}),
     request: options => requests.push(options),
+    uploadFile: options => requests.push(options),
+    requirePrivacyAuthorize({ success, fail }) {
+      authCalls.push('privacy')
+      if (allowPrivacy) success()
+      else fail()
+    },
+    login({ success }) { authCalls.push('login'); success({ code: 'wx-test-code' }) },
     setClipboardData: ({ data }) => clipboard.push(data),
     hideToast() {},
     showToast: ({ title }) => toasts.push(title),
@@ -327,6 +344,8 @@ function nativePage(storage, catalogUrl = endpoint, { route = 'main', options = 
         })
         return module.exports
       }
+      if (path === '../../runtime-config') return { accountUrl }
+      if (path === '../../wechat-account') return require('../miniprogram/wechat-account')
       if (path === '../../choice-storage') return require('../miniprogram/choice-storage')
       if (path === '../../native-appearance') return require('../miniprogram/native-appearance')
       return require(join(compiled, path.split('/').pop() + '.js'))
@@ -345,8 +364,88 @@ function nativePage(storage, catalogUrl = endpoint, { route = 'main', options = 
   }
   page.onLoad(options)
   page.onShow()
-  return { page, requests, data, navigations, timers, clipboard, navigationTitles, toasts }
+  return { page, requests, data, navigations, timers, clipboard, navigationTitles, toasts, authCalls }
 }
+
+test('微信登录由用户发起，校验会话并可退出，开发与生产会话隔离', async () => {
+  const storage = new Map()
+  const accountUrl = 'https://catalog.example.test/api/v1/auth/'
+  const token = 'a'.repeat(32)
+  const tap = (page, action, value) => page.handle({ currentTarget: { dataset: { action, value } } })
+  const tick = () => new Promise(resolve => setImmediate(resolve))
+  const first = nativePage(storage, endpoint, { accountUrl })
+  tap(first.page, 'nav', '3')
+  assert.equal(first.data.accountAvailable, true)
+  assert.equal(first.data.accountSignedIn, false)
+  assert.deepEqual(first.authCalls, [])
+  assert.equal(first.requests.length, 1)
+
+  tap(first.page, 'wechatLogin')
+  tap(first.page, 'wechatLogin')
+  assert.equal(first.data.accountPending, true)
+  await tick()
+  assert.deepEqual(first.authCalls, ['privacy', 'login'])
+  const login = first.requests[1]
+  assert.equal(login.url, accountUrl + 'wechat/')
+  assert.equal(login.method, 'POST')
+  assert.deepEqual(login.data, { code: 'wx-test-code' })
+  login.success({ statusCode: 200, data: { token, newUser: true, profile: { nickname: '', avatar: '' } } })
+  await tick()
+  assert.equal(first.data.accountSignedIn, true)
+  assert.equal(first.data.accountPending, false)
+  assert(!JSON.stringify(first.data).includes(token))
+  assert.equal(first.data.sheet, 'wechatProfile')
+  first.page.chooseWechatAvatar({ detail: { avatarUrl: 'wxfile://chosen-avatar.jpg' } })
+  const saving = first.page.submitWechatProfile({ detail: { value: { nickname: ' 小厨师 ' } } })
+  const upload = first.requests[2]
+  assert.equal(upload.url, accountUrl + 'profile/')
+  assert.equal(upload.filePath, 'wxfile://chosen-avatar.jpg')
+  assert.equal(upload.name, 'avatar')
+  assert.deepEqual(upload.formData, { nickname: '小厨师' })
+  assert.equal(upload.header.Authorization, 'Bearer ' + token)
+  const profile = { nickname: '小厨师', avatar: 'data:image/jpeg;base64,AA==' }
+  upload.success({ statusCode: 200, data: JSON.stringify({ profile }) })
+  await saving
+  assert.equal(first.data.sheet, '')
+  assert.equal(first.data.accountNickname, profile.nickname)
+  assert.equal(first.data.accountAvatar, profile.avatar)
+
+  const production = nativePage(storage, endpoint, { accountUrl: 'https://catalog.example.test/prod/api/v1/auth/' })
+  tap(production.page, 'nav', '3')
+  assert.equal(production.data.accountSignedIn, false)
+  assert.equal(production.requests.length, 1)
+
+  const restored = nativePage(storage, endpoint, { accountUrl })
+  tap(restored.page, 'nav', '3')
+  const check = restored.requests[1]
+  assert.equal(check.url, accountUrl + 'session/')
+  assert.equal(check.header.Authorization, 'Bearer ' + token)
+  check.success({ statusCode: 200, data: { authenticated: true, profile } })
+  await tick()
+  assert.equal(restored.data.accountSignedIn, true)
+  assert.equal(restored.data.accountNickname, profile.nickname)
+  assert.equal(restored.data.accountAvatar, profile.avatar)
+  tap(restored.page, 'wechatLogout')
+  const logout = restored.requests[2]
+  assert.equal(logout.url, accountUrl + 'logout/')
+  assert.equal(logout.header.Authorization, 'Bearer ' + token)
+  logout.success({ statusCode: 204 })
+  await tick()
+  assert.equal(restored.data.accountSignedIn, false)
+  assert.equal(restored.data.accountNickname, '')
+  assert.equal(restored.data.accountAvatar, '')
+  assert.equal(nativePage(storage, endpoint, { accountUrl }).data.accountSignedIn, false)
+})
+
+test('拒绝登录所需隐私授权后仍可使用小程序，且不请求登录接口', async () => {
+  const app = nativePage(new Map(), endpoint, { accountUrl: 'https://catalog.example.test/api/v1/auth/', allowPrivacy: false })
+  app.page.handle({ currentTarget: { dataset: { action: 'wechatLogin' } } })
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(app.authCalls, ['privacy'])
+  assert.equal(app.requests.length, 1)
+  assert.equal(app.data.accountSignedIn, false)
+  assert.deepEqual(app.toasts, ['同意隐私保护指引后可登录'])
+})
 
 test('微信原生栏标题随四个主栏目切换', () => {
   const { page, navigationTitles } = nativePage(new Map())
@@ -462,14 +561,16 @@ test('历史和清单的三个列表共用菜图预览与回退，并从本机�
   const time = Date.now()
   page.model.state.saved = ids
   page.model.state.history = ids.map((id, index) => ({ id, key: `meal-${index}`, time }))
-  page.model.state.blacklist = ids.map(id => ({ id, name: id }))
+  const blacklistedIds = [...ids.slice(0, 2), ...Array.from({ length: 38 }, (_, index) => '已下架菜品-' + index)]
+  page.model.state.blacklist = blacklistedIds.map(id => ({ id, name: id }))
   const tap = (action, value) => page.handle({ currentTarget: { dataset: { action, value } } })
   tap('nav', '2')
   for (const [section, list] of [['清单', 'saved'], ['历史', 'history'], ['黑名单', 'blacklist']]) {
     tap('section', section)
     assert.equal(data.activityList, list)
-    assert.equal(data.activityCounts[list], ids.length)
-    assert.equal(data[list].length, 36)
+    const visibleIds = list === 'blacklist' ? blacklistedIds : ids.slice(2)
+    assert.equal(data.activityCounts[list], visibleIds.length)
+    assert.deepEqual(Array.from(data[list], row => row.id), visibleIds.slice(0, 36))
     const first = data[list][0]
     tap('previewLibraryPhoto', first.id)
     assert.equal(data.libraryPhoto.image, first.image)
@@ -478,7 +579,7 @@ test('历史和清单的三个列表共用菜图预览与回退，并从本机�
     assert.equal(data[list][0].image, first.icon)
     const requestCount = requests.length
     page.loadMoreActivity()
-    assert.equal(data[list][36].id, ids[36])
+    assert.deepEqual(Array.from(data[list], row => row.id), visibleIds)
     assert.equal(data[list][0].image, first.icon)
     assert.equal(data.activityMore, false)
     assert.equal(requests.length, requestCount)

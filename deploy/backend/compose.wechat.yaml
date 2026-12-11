@@ -1,0 +1,4 @@
+services:
+  web:
+    env_file:
+      - ${YK_WECHAT_ENV_FILE:?请指定当前环境在主机上的微信登录配置文件}

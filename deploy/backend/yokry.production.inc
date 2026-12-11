@@ -9,6 +9,18 @@ location = /prod/admin/login/ {
     proxy_pass http://127.0.0.1:18081/admin/login/;
 }
 
+location = /prod/api/v1/auth/wechat/ {
+    client_max_body_size 1k;
+    limit_req zone=yk_wechat_login burst=8 nodelay;
+    limit_req_status 429;
+    proxy_pass http://127.0.0.1:18081/api/v1/auth/wechat/;
+}
+
+location = /prod/api/v1/auth/profile/ {
+    client_max_body_size 1152k;
+    proxy_pass http://127.0.0.1:18081/api/v1/auth/profile/;
+}
+
 location ^~ /prod/ {
     proxy_pass http://127.0.0.1:18081/;
 }

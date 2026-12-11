@@ -12,8 +12,9 @@ const chrome = process.env.CHROME_BIN || (process.platform === 'darwin'
 
 async function checkLayouts(preview) {
   const failures = []
-  // 模拟微信 v2 的 wx-button:not([size=mini])，浏览器预览的原生 HTML 按钮没有这条规则。
-  const nativePreview = preview.replace('<style>', '<style>button:not([size=mini]){width:184px;margin-left:auto;margin-right:auto}')
+  // 模拟微信 v2 按钮的默认宽度，以及原生 form 内部包装层隔开字段的布局。
+  const nativePreview = preview.replace('<style>', '<style>button:not([size=mini]){width:184px;margin-left:auto;margin-right:auto}form{display:block!important}')
+    .replace('data.accountAvailable=false;', "data.accountAvailable=true;data.accountPending=false;data.accountAvatarDraft='';")
   const demoPreview = nativePreview.replace(/const productionBuild=(true|false);/, 'const productionBuild=false;')
   // 轮播和备料的操作回归使用固定菜谱集合，菜品不断增加时仍能复现同一条交互路径。
   const layoutPreview = demoPreview.replace(/^const embeddedCatalog=.+;$/m, 'const embeddedCatalog=null;')
@@ -89,18 +90,16 @@ async function checkLayouts(preview) {
           }
         }
       }
-      const checkBlacklistButton = (state, row, action = 'blacklistAdd') => {
-        const button = page.querySelector(row + ' [data-action="' + action + '"]')
+      const checkBlacklistButton = (state, row) => {
+        const button = page.querySelector(row + ' [data-action="blacklistAdd"]')
         const caption = button?.querySelector('.action-label')
         const bounds = button?.getBoundingClientRect()
         const label = caption?.getBoundingClientRect()
-        const expectedName = action === 'blacklistAdd' ? '加入黑名单' : '移出黑名单'
-        const expectedText = action === 'blacklistAdd' ? '拉黑' : '解除拉黑'
         if (!bounds || bounds.width < 44 || bounds.height < 44 || !label ||
-          caption.textContent.trim() !== expectedText ||
+          caption.textContent.trim() !== '拉黑' ||
           label.left < bounds.left - 0.5 || label.right > bounds.right + 0.5 ||
           label.top < bounds.top - 0.5 || label.bottom > bounds.bottom + 0.5 ||
-          !button.getAttribute('aria-label')?.startsWith(expectedName + '：')) {
+          !button.getAttribute('aria-label')?.startsWith('加入黑名单：')) {
           failures.push(where + ' ' + state + ' 的黑名单入口缺失、裁切或缺少完整名称')
         }
       }
@@ -167,7 +166,7 @@ async function checkLayouts(preview) {
         const body = rect('.sheet-scroll')
         const footer = rect('.sheet-footer')
         const dialog = rect('.dialog')
-        if (!close || !body || !dialog || (!footer && !page.querySelector('.library-photo, .profile-avatar-options'))) {
+        if (!close || !body || !dialog || (!footer && !page.querySelector('.library-photo, .profile-avatar-options, .wechat-profile-save'))) {
           throw new Error(state + ' 缺少弹层控件')
         }
         if (close.bottom > body.top + 0.5) failures.push(where + ' ' + state + ' 关闭按钮盖到正文')
@@ -818,14 +817,14 @@ async function checkLayouts(preview) {
         checkResult('历史再选', '.recommend-deck')
         await back('.history-repeat')
         click('blacklistAdd', '麻婆豆腐')
-        if (!page.querySelector('.food-row .warn')?.textContent.includes('黑名单') ||
-          !page.querySelector('.history-repeat:disabled')) {
-          throw new Error('历史中拉黑后应保留记录并暂停再选')
+        if (page.querySelector('.food-row') || !page.querySelector('.activity-scroll .empty') ||
+          !page.querySelector('[data-action="section"][data-value="历史"]').textContent.trim().endsWith(' 0')) {
+          throw new Error('历史中仍显示或计入拉黑的菜品')
         }
-        checkBlacklistButton('已拉黑历史列表', '.food-row', 'blacklistRemove')
-        checkChildren('已拉黑历史操作组', '.food-row .food-row-actions')
+        click('section', '黑名单')
         click('blacklistRemove', '麻婆豆腐')
-        if (page.querySelector('.history-repeat:disabled')) throw new Error('移出黑名单后仍无法从历史再选')
+        click('section', '历史')
+        if (!page.querySelector('.history-repeat:not(:disabled)')) throw new Error('移出黑名单后没有恢复历史')
         click('deleteEntry')
         checkGap('历史空态', '.tabs', '.empty', sectionGap)
         checkChildren('历史空态', '.empty')
@@ -845,12 +844,13 @@ async function checkLayouts(preview) {
         checkActivityPhoto()
         if (rect('.food-row .mini').width > 96) failures.push(where + ' 清单移除按钮占用超出默认文案所需的空间')
         click('blacklistAdd', '麻婆豆腐')
-        if (!page.querySelector('.food-row .warn')?.textContent.includes('黑名单') ||
-          !page.querySelector('.list-action [data-action="openSavedResult"]:disabled')) {
-          throw new Error('想吃清单中拉黑后应保留清单条目并排除抽选')
+        if (page.querySelector('.food-row, .list-action') || !page.querySelector('.activity-scroll .empty') ||
+          !page.querySelector('[data-action="section"][data-value="清单"]').textContent.trim().endsWith(' 0')) {
+          throw new Error('想吃清单中仍显示或计入拉黑的菜品')
         }
-        checkBlacklistButton('已拉黑想吃清单', '.food-row', 'blacklistRemove')
+        click('section', '黑名单')
         click('blacklistRemove', '麻婆豆腐')
+        click('section', '清单')
         click('openSavedResult')
         checkResult('清单抽菜', '.recommend-deck')
         await back('.list-action')
@@ -893,6 +893,25 @@ async function checkLayouts(preview) {
         }
         checkChildren('我的设置行', '.settings', 'full')
         checkChildren('我的设置行内容', '.settings .setting-row')
+        if (rect('.settings [data-action="wechatLogin"]').height < 44) failures.push(where + ' 微信登录按钮的点击区域不足')
+        // 离线预览不登录，直接打开同一份表单模板验证布局。
+        const wechatProfileButton = page.querySelector('.profile-avatar-button')
+        wechatProfileButton.dataset.value = 'wechatProfile'
+        wechatProfileButton.click()
+        checkSheet('我的 · 微信资料')
+        checkGap('微信资料头像和昵称', '.wechat-profile-avatar', '.wechat-profile-name', sectionGap)
+        checkGap('微信资料昵称和保存', '.wechat-profile-name', '.wechat-profile-save', sectionGap)
+        const avatarPreview = rect('.wechat-profile-avatar img')
+        const avatarCaption = rect('.wechat-profile-avatar .action-label')
+        const nicknameField = page.querySelector('.wechat-profile-input')
+        if (!avatarPreview || !avatarCaption || avatarPreview.right > avatarCaption.left ||
+          Math.abs((avatarPreview.top + avatarPreview.bottom) - (avatarCaption.top + avatarCaption.bottom)) > 2 ||
+          rect('.wechat-profile-avatar').height < 44 || rect('.wechat-profile-input').height < 44 ||
+          nicknameField.getAttribute('type') !== 'nickname' || nicknameField.maxLength !== 32 ||
+          page.querySelector('.wechat-profile-avatar').getAttribute('open-type') !== 'chooseAvatar') {
+          failures.push(where + ' 微信资料头像或昵称控件的布局不正确')
+        }
+        click('close')
         checkChildren('公共底栏', '.nav')
         if (page.querySelector('.setting-row[data-value="like"]')) throw new Error('我的仍显示喜欢入口')
         for (const name of ['exclude', 'about']) {
@@ -1126,12 +1145,17 @@ const media=matchMedia(`)
   if (!secondHistoryBan) throw new Error('历史记录缺少拉黑入口')
   secondHistoryBan.focus()
   secondHistoryBan.click()
-  const secondHistoryUnban = activity.querySelectorAll('.activity-scroll [data-action="blacklistRemove"]')[1]
-  if (!secondHistoryUnban || activity.activeElement !== secondHistoryUnban) {
-    failures.push('同一道菜有多条历史记录时，拉黑后焦点跳到其他记录')
+  if (activity.querySelector('.activity-scroll .food-row') ||
+    activity.activeElement !== activity.querySelector('.activity-scroll')) {
+    failures.push('拉黑后未隐藏同一道菜的全部历史记录或丢失列表焦点')
   }
-  secondHistoryUnban?.click()
   const clickActivity = selector => activity.querySelector(selector).click()
+  clickActivity('[data-action="section"][data-value="黑名单"]')
+  clickActivity('[data-action="blacklistRemove"][data-value="麻婆豆腐"]')
+  clickActivity('[data-action="section"][data-value="历史"]')
+  if (activity.querySelectorAll('.activity-scroll .food-row').length !== 36) {
+    failures.push('解除拉黑后未恢复历史记录的正常分页')
+  }
   clickActivity('[data-action="nav"][data-value="1"]')
   const libraryDish = '.library-results [data-action="detail"][data-value="麻婆豆腐"]'
   for (const layout of ['列表', '大卡片']) {

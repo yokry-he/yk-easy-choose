@@ -57,3 +57,15 @@ class Revision(models.Model):
 
     def __str__(self):
         return f'{self.content.title} · {self.get_action_display()} · {self.pk}'
+
+
+class WechatProfile(models.Model):
+    # 微信标识按 AppID 和 OpenID 派生，十六进制键不受 MySQL 排序规则大小写折叠影响。
+    subject_key = models.CharField('微信身份摘要', max_length=64, primary_key=True)
+    nickname = models.CharField('用户昵称', max_length=32, blank=True)
+    avatar = models.BinaryField('用户头像 JPEG', null=True, blank=True)
+    updated_at = models.DateTimeField('更新时间', auto_now=True)
+
+    class Meta:
+        verbose_name = '微信用户资料'
+        verbose_name_plural = '微信用户资料'

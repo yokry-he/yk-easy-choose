@@ -719,7 +719,7 @@ test('旧档案的花生忌口排除酸辣粉，限制恢复时清单仍可读�
   assert.equal(model.view().recommendCurrent.id, '酸辣粉')
 })
 
-test('黑名单持久化，排除新候选，保留清单和历史并允许移除', () => {
+test('拉黑的菜只在黑名单展示，解除后恢复清单和历史', () => {
   const id = '番茄鸡蛋盖饭'
   const model = new Model({ saved: [id], history: [{ key: 'meal', id, time: 1, accepted: true }] })
   model.openResult('dish', id)
@@ -735,12 +735,19 @@ test('黑名单持久化，排除新候选，保留清单和历史并允许移�
   assert.deepEqual(reopened.view().blacklist.map(item => item.id), [id])
   assert(!reopened.pool('all').some(food => food.id === id))
   assert(!reopened.view().library.some(food => food.id === id))
-  assert(reopened.view().saved[0].blocked && reopened.view().history[0].blocked)
+  assert.deepEqual(reopened.view().saved, [])
+  assert.deepEqual(reopened.view().history, [])
+  assert.deepEqual(reopened.view().activityCounts, { saved: 0, history: 0, blacklist: 1 })
+  assert.deepEqual(reopened.state.saved, [id])
+  assert.deepEqual(reopened.state.history.map(entry => entry.key), ['meal'])
   assert(!reopened.view().canDrawSaved)
   reopened.action('confirmRecommend')
   assert(!reopened.view().recommendCards.some(card => card.id === id))
   reopened.action('blacklistRemove', id)
   assert.equal(reopened.view().blacklist.length, 0)
+  assert.deepEqual(reopened.view().saved.map(food => food.id), [id])
+  assert.deepEqual(reopened.view().history.map(entry => entry.key), ['meal'])
+  assert.deepEqual(reopened.view().activityCounts, { saved: 1, history: 1, blacklist: 0 })
   assert(reopened.view().canDrawSaved)
 })
 
