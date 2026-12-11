@@ -1,9 +1,13 @@
 const { resolveAppearance } = require('../../core/themes')
 const { getChoiceModel, refreshCatalog } = require('../../native-catalog')
 const { applyNativeAppearance } = require('../../native-appearance')
+const { avatarPhotoUrl } = require('../../native-media')
 const { avatarGroups } = require('./catalog')
 
-const avatars = avatarGroups.flatMap(group => group.items)
+const nativeAvatarGroups = avatarGroups.map(group => ({
+  ...group, items: group.items.map(item => ({ ...item, image: avatarPhotoUrl(item.id) }))
+}))
+const avatars = nativeAvatarGroups.reduce((items, group) => items.concat(group.items), [])
 let nextFile = 0
 
 function invoke(target, method, options = {}) {
@@ -15,7 +19,7 @@ Page({
 
   onLoad() {
     this.model = getChoiceModel()
-    this.setData({ avatarGroups })
+    this.setData({ avatarGroups: nativeAvatarGroups })
     this.onCatalogUpdated(this.model)
     this.setTheme(wx.getSystemInfoSync().theme)
   },
@@ -51,15 +55,26 @@ Page({
     applyNativeAppearance(wx, appearance)
   },
 
+  avatarImageError({ currentTarget }) {
+    const { group, index, source } = currentTarget.dataset
+    const fallback = '/assets/user-round-ink.png'
+    if (source !== fallback && this.data.avatarGroups[group]?.items[index]?.image === source) {
+      this.setData({ [`avatarGroups[${group}].items[${index}].image`]: fallback })
+    }
+  },
+
   async saveAvatar(event) {
     const avatar = avatars.find(item => item.id === event.currentTarget.dataset.value)
     if (!avatar || this.data.savingAvatar) return
     this.setData({ savingAvatar: avatar.id, avatarPermissionDenied: '' })
     const filePath = `${wx.env.USER_DATA_PATH}/point-pancake-avatar-${Date.now()}-${++nextFile}-${avatar.id}.jpg`
     try {
+      // 图片与登录接口共用 request 合法域名。相册接口仍从独立的沙箱文件读取。
+      const { statusCode, data } = await invoke(wx, 'request', {
+        url: avatar.image, responseType: 'arraybuffer', timeout: 8000
+      })
+      if (statusCode !== 200 || !data?.byteLength) throw new Error('头像暂时无法下载')
       const files = wx.getFileSystemManager()
-      // 相册接口读沙箱文件。每次使用独立的中转路径，避免返回页面时覆盖尚未保存的图片。
-      const { data } = await invoke(files, 'readFile', { filePath: avatar.image })
       try {
         await invoke(files, 'writeFile', { filePath, data })
         try {

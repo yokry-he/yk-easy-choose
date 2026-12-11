@@ -1,11 +1,12 @@
 <view class="avatar-gallery">
   <text class="avatar-intro">{{copy.avatarHint}}</text>
-  <view class="avatar-group" wx:for="{{avatarGroups}}" wx:for-item="group" wx:key="title" role="group" aria-label="{{copy[group.title]}}">
+  <view class="avatar-group" wx:for="{{avatarGroups}}" wx:for-item="group" wx:for-index="groupIndex" wx:key="title" role="group" aria-label="{{copy[group.title]}}">
     <text class="avatar-group-title">{{copy[group.title]}}</text>
     <view class="avatar-grid">
       <view class="avatar-card" wx:for="{{group.items}}" wx:key="id">
         <view class="avatar-cover">
-          <image class="avatar-picture" src="{{item.image}}" mode="aspectFit" alt="{{item.name}}" />
+          <image class="avatar-picture" src="{{item.image}}" mode="{{item.image === '/assets/user-round-ink.png' ? 'center' : 'aspectFit'}}"
+            lazy-load="true" alt="{{item.name}}" binderror="avatarImageError" data-group="{{groupIndex}}" data-index="{{index}}" data-source="{{item.image}}" />
         </view>
         <text class="avatar-name">{{item.name}}</text>
         <button class="secondary avatar-action" bindtap="saveAvatar" data-action="saveAvatar" data-value="{{item.id}}"

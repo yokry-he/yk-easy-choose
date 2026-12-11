@@ -2,7 +2,7 @@
 from pathlib import Path
 from xml.etree import ElementTree as ET
 import base64, hashlib, html, json, re, subprocess, tempfile
-from catalog_data import ASSET_DIRS, dump_catalog, load_catalog
+from catalog_data import APP_MEDIA_DIR, ASSET_DIRS, CATALOG_ASSETS, dump_catalog, load_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
 MP = ROOT / 'miniprogram'
@@ -104,7 +104,7 @@ def build():
         # 菜谱正文可能含 HTML 形式的符号，内联到 script 时保留数据而避免提前结束脚本。
         embedded = dump_catalog(catalog).replace('<', r'\u003c').replace('\u2028', r'\u2028').replace('\u2029', r'\u2029')
         modules = []
-        for name in ('recipe-additions','recipe-rice-noodles','recipe-soups-stirfries','recipe-pots-snacks',
+        for name in ('collections','recipe-additions','recipe-rice-noodles','recipe-soups-stirfries','recipe-pots-snacks',
                      'recipes','catalog','ingredient-counts','restrictions','preparation','ui-copy','themes','model','online-catalog'):
             js = (Path(dest)/(name+'.js')).read_text()
             modules.append('modules['+literal('./'+name)+']={};((exports,require)=>{'+js+'})(modules['+literal('./'+name)+'],n=>modules[n]);')
@@ -117,7 +117,7 @@ def build():
     cover_names = {Path(food['image']).name for food in catalog['foods']}
     for directory in ASSET_DIRS:
         for file in sorted(directory.glob('*')):
-            if file.suffix not in ('.png','.jpg') or (directory != ASSET_DIRS[0] and file.name not in cover_names):
+            if file.suffix not in ('.png','.jpg') or (directory == CATALOG_ASSETS and file.name not in cover_names):
                 continue
             mime = 'jpeg' if file.suffix == '.jpg' else 'png'
             key = '/assets/' + file.name
@@ -127,7 +127,7 @@ def build():
     for group in avatar_groups:
         for avatar in group['items']:
             key = avatar['image']
-            file = MP / key.lstrip('/')
+            file = APP_MEDIA_DIR / 'avatars' / Path(key).name
             images[key] = 'data:image/jpeg;base64,' + base64.b64encode(file.read_bytes()).decode()
     production_build = json.loads(subprocess.check_output([
         'node', '-p', 'JSON.stringify(require(process.argv[1]).productionBuild)', str(MP/'runtime-config.js')

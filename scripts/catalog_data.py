@@ -6,7 +6,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_DIR = ROOT / 'data/catalog'
-ASSET_DIRS = (ROOT / 'miniprogram/assets', CATALOG_DIR / 'assets')
+APP_MEDIA_DIR = ROOT / 'data/app-media'
+CATALOG_ASSETS = CATALOG_DIR / 'assets'
+ASSET_DIRS = (ROOT / 'miniprogram/assets', APP_MEDIA_DIR / 'assets', CATALOG_ASSETS)
 COVER_PATH = CATALOG_DIR / 'cover-overrides.json'
 COVER_FIELDS = ('photoCredit', 'photoSource', 'photoLicense')
 

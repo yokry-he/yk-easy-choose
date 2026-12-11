@@ -16,6 +16,7 @@ WORKDIR /app
 COPY backend /app
 COPY miniprogram/assets /app/assets
 COPY data/catalog/assets /app/assets
+COPY data/app-media/assets /app/assets
 ENV YK_ASSET_ROOT=/app/assets
 RUN mkdir -p /app/uploads /app/static-built && chown -R recipe:recipe /app/uploads /app/static-built
 USER recipe

@@ -8,6 +8,9 @@
 !data/catalog/
 !data/catalog/assets/
 !data/catalog/assets/**
+!data/app-media/
+!data/app-media/assets/
+!data/app-media/assets/**
 **/__pycache__
 **/*.pyc
 backend/local.sqlite3

@@ -1,4 +1,5 @@
 import type { PreparationItem } from './recipes'
+import { flatMap } from './collections'
 
 type CountReference = { grams: number, unit: string }
 
@@ -56,7 +57,7 @@ const references: [string[], number, string][] = [
   [['鸡小腿', '琵琶腿', '鸡琵琶腿', '带骨鸡小腿'], 105, '只'] // USDA 采购指南，带骨带皮约 3.7 盎司
 ]
 
-const byName = new Map(references.flatMap(([names, grams, unit]) =>
+const byName = new Map(flatMap(references, ([names, grams, unit]) =>
   names.map(name => [name, { grams, unit }] as const)))
 
 export function gramsPerUnit(unit: string) {

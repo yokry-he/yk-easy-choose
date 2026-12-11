@@ -126,6 +126,20 @@ function createPage(page = 'main') {
       this.setData({ [`${list}[${index}].image`]: item.icon })
     },
 
+    coverImageError({ currentTarget }) {
+      const { cover, index, source } = currentTarget.dataset
+      if (cover === 'homeBannerSlides' || cover === 'recommendPhotos') {
+        const field = cover === 'homeBannerSlides' ? 'src' : 'image'
+        const fallback = cover === 'homeBannerSlides' ? '/assets/home-banner-duo.jpg' : '/assets/book-open-ink.png'
+        if (source !== fallback && this.data[cover]?.[index]?.[field] === source) {
+          this.setData({ [`${cover}[${index}].${field}`]: fallback })
+        }
+      } else if (['recipeDetail', 'detail', 'deliveryDish', 'libraryPhoto'].includes(cover)) {
+        const fallback = '/assets/book-open-ink.png'
+        if (source !== fallback && this.data[cover]?.image === source) this.setData({ [`${cover}.image`]: fallback })
+      }
+    },
+
     checkWechatAccount() {
       if (this.model.tab === 3 && this.wechatAccount?.signedIn) return this.updateWechatAccount('refresh')
     },

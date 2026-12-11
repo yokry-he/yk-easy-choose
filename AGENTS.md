@@ -6,7 +6,7 @@
 - 小程序随包菜库与扩展目录分开放置。扩展菜谱和素材位于 `data/catalog/`，浏览器离线预览和后台种子共用全量目录。菜谱记录逐道出处、授权和改编说明，配图保留独立出处。新增主类追加在已有索引之后。
 - 修改完整菜谱时，保留 `miniprogram/core/recipes.ts` 和 `recipe-additions.ts` 中备料项目的固定标识。步骤通过这些标识引用用量，替代项注明适用的忌口标签。
 - 页面可调整文案集中到 `miniprogram/core/ui-copy.ts`。HTTP 预览使用 `preview/ui-config.json` 覆盖，筛选标识、动作和路由仍由业务模型维护。
-- 头像页及可下载图片在 `miniprogram/subpackages/avatars/`，原生和浏览器共用 `miniprogram/shared/avatar-gallery.wxml`。
+- 头像页在 `miniprogram/subpackages/avatars/`，原生和浏览器共用 `miniprogram/shared/avatar-gallery.wxml`。高清头像、原生按需加载的菜图和横幅保存在 `data/app-media/`，通过 `/app-media/v1/` 提供，离线浏览器预览内嵌同一批图片。发布前运行微信代码质量扫描，关注单包 1.5 MiB 和全包图片、音频共 200 KiB。
 - 京东云 MySQL 配置在 `deploy/mysql/compose.yaml`。使用独立 Compose 项目及持久化卷。按 `docs/京东云Docker部署记录.md` 初始化种子并核实健康状态，凭据只存主机。
 - 界面、错误信息、注释和交付文档使用中文。行为或启动方式变更时同步更新 README。
 - 无 npm 安装步骤。执行 python3 scripts/build-preview.py 进行严格类型检查并再生成 preview/index.html。不要手改生成产物。

@@ -1,9 +1,10 @@
 const assert = require('node:assert/strict')
-const { existsSync, mkdtempSync, rmSync } = require('node:fs')
+const { existsSync, mkdtempSync, readFileSync, rmSync } = require('node:fs')
 const { tmpdir } = require('node:os')
-const { join, resolve } = require('node:path')
+const { dirname, join, resolve } = require('node:path')
 const { execFileSync } = require('node:child_process')
 const { test, after } = require('node:test')
+const { createContext, runInContext } = require('node:vm')
 
 const compiled = mkdtempSync(join(tmpdir(), 'easy-choose-test-'))
 after(() => rmSync(compiled, { recursive: true, force: true }))
@@ -14,6 +15,29 @@ execFileSync('tsc', [
 const { Model } = require(join(compiled, 'model.js'))
 const { foods, matchesFoodTypes, matchesTastes } = require(join(compiled, 'catalog.js'))
 const { recipes } = require(join(compiled, 'recipes.js'))
+
+test('缺少 ES2019 集合方法时仍可冷启动并恢复旧偏好', () => {
+  const runtime = createContext()
+  runInContext('Array.prototype.flatMap = undefined; Object.fromEntries = undefined', runtime)
+  const modules = new Map()
+  function load(filename) {
+    if (modules.has(filename)) return modules.get(filename)
+    const exports = {}
+    modules.set(filename, exports)
+    const source = readFileSync(filename, 'utf8')
+    const init = runInContext(`(function (exports, require) {\n${source}\n})`, runtime, { filename })
+    init(exports, name => load(resolve(dirname(filename), name + '.js')))
+    return exports
+  }
+  const { Model: CompatibleModel } = load(join(compiled, 'model.js'))
+  const fresh = new CompatibleModel()
+  assert.equal(fresh.view().nav.length, 4)
+  assert.equal(fresh.view().libraryCount, foods.length)
+  const restored = new CompatibleModel({ excluded: ['蒜'], saved: [foods[0].id] })
+  assert.equal(restored.state.excluded.join(','), '蒜')
+  restored.action('recipe', foods[0].id)
+  assert.equal(restored.view().recipeDetail.id, foods[0].id)
+})
 
 test('外观主题可一键保存，固定配色和旧偏好按预期恢复', () => {
   const model = new Model({ theme: 'system', excluded: ['蒜'] })
@@ -111,7 +135,8 @@ test('每道菜都有单独的本地配图和风味简介', () => {
   assert.equal(new Set(foods.map(food => food.image)).size, foods.length)
   for (const food of foods) {
     assert(food.image.startsWith('/assets/'), food.name + ' 未配置配图')
-    assert(existsSync(resolve(__dirname, '../miniprogram' + food.image)), food.name + ' 的配图不存在')
+    assert(['../miniprogram', '../data/app-media'].some(directory =>
+      existsSync(resolve(__dirname, directory + food.image))), food.name + ' 的配图不存在')
     assert(food.description.trim(), food.name + ' 未填写风味简介')
   }
 })

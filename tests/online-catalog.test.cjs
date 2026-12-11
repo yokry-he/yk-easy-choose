@@ -357,7 +357,8 @@ function nativePage(storage, catalogUrl = endpoint, { route = 'main', options = 
   page.setData = next => {
     for (const [key, value] of Object.entries(next)) {
       const row = /^(library|saved|history|blacklist)\[(\d+)\](\.image)?$/.exec(key)
-      if (!row) data[key] = value
+      if (key === 'libraryPhoto.image') data.libraryPhoto.image = value
+      else if (!row) data[key] = value
       else if (row[3]) data[row[1]][Number(row[2])].image = value
       else data[row[1]][Number(row[2])] = value
     }
@@ -509,6 +510,7 @@ test('原生首页轮播由侧图或横向滑动触发，前后环绕且无自�
     page.endCarouselSwipe({ touches: [], changedTouches: [{ clientX: x, clientY: y }] })
   }
   assert.equal(active(), 'duo')
+  assert.equal(data.homeBannerSlides.find(slide => slide.active).src, '/assets/home-banner-duo.jpg')
   assert.equal(timers.size, 0)
   tap('-1')
   assert.equal(active(), 'saved')
@@ -518,6 +520,7 @@ test('原生首页轮播由侧图或横向滑动触发，前后环绕且无自�
   assert.equal(active(), 'duo')
   tap('1')
   assert.equal(active(), 'feast')
+  assert.equal(data.homeBannerSlides.find(slide => slide.active).src, 'https://yokry.com/app-media/v1/assets/home-banner-feast.jpg')
   assert.equal(storage.has('easy-choose-prototype-v1'), false)
   assert.equal(timers.size, 0)
 })
@@ -537,9 +540,12 @@ test('原生在菜品库触底才追加菜品，配图失败时回退本地图�
   assert.equal(data.library.length, 36)
   tap('nav', '1')
   const first = data.library[0]
+  assert.equal(first.image, 'https://yokry.com/app-media/v1/assets/dish-rice-01.jpg')
   tap('previewLibraryPhoto', first.id)
   assert.equal(data.sheet, 'libraryPhoto')
   assert.equal(data.libraryPhoto.image, first.image)
+  page.coverImageError({ currentTarget: { dataset: { cover: 'libraryPhoto', source: first.image } } })
+  assert.equal(data.libraryPhoto.image, '/assets/book-open-ink.png')
   tap('close', '')
   assert.equal(data.libraryPhoto, null)
   tap('sheet', 'libFilters')
