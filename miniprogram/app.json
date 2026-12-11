@@ -7,6 +7,7 @@
     "navigationBarTextStyle": "black",
     "backgroundColor": "#faf7ef"
   },
+  "lazyCodeLoading": "requiredComponents",
   "darkmode": true,
   "style": "v2"
 }

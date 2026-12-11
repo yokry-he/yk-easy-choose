@@ -1,3 +1,5 @@
+import { flatMap } from './collections'
+
 export const restrictionGroups = [
   { key: 'vegetables', items: ['香菜', '辣椒', '葱', '姜', '蒜', '洋葱', '芹菜', '韭菜', '蘑菇'] },
   { key: 'meat', items: ['牛肉', '猪肉', '鸡肉', '羊肉', '鸭肉'] },
@@ -5,7 +7,7 @@ export const restrictionGroups = [
   { key: 'pantry', items: ['鸡蛋', '牛奶', '花生', '坚果', '芝麻', '大豆', '小麦'] }
 ] as const
 
-export const restrictions = restrictionGroups.flatMap(group => [...group.items])
+export const restrictions = flatMap(restrictionGroups, group => [...group.items])
 type Restriction = (typeof restrictions)[number]
 const presetRestrictions = new Set<string>(restrictions)
 export const isPresetRestriction = (name: string) => presetRestrictions.has(name)

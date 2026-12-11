@@ -24,7 +24,9 @@
               <button class="secondary prep-stepper-button" bindtap="handle" data-action="prepServings" data-value="1" aria-label="{{copy.increaseServing}}" disabled="{{!recipeDetail.preparation.canIncrease}}">＋</button>
             </view>
           </view>
-          <image class="dish-detail-photo" mode="aspectFill" src="{{recipeDetail.image}}" alt="{{recipeDetail.name}}{{copy.photoReference}}" />
+          <image class="dish-detail-photo" mode="{{recipeDetail.image === '/assets/book-open-ink.png' ? 'center' : 'aspectFill'}}"
+            src="{{recipeDetail.image}}" alt="{{recipeDetail.name}}{{copy.photoReference}}"
+            binderror="coverImageError" data-cover="recipeDetail" data-source="{{recipeDetail.image}}" />
           <text class="sub dish-page-credit">{{copy.photoReference}} · {{recipeDetail.photoCredit}} · {{copy.photoCropNote}}</text>
           <view class="recipe-facts recipe-overview-facts {{recipeDetail.energy === null ? 'recipe-time-only' : ''}}">
             <view class="recipe-fact"><text class="sub">{{copy.recipeTime}}</text><text class="recipe-value">{{recipeDetail.time}}</text></view>
@@ -108,7 +110,8 @@
       <block wx:if="{{deliveryDish}}">
         <view class="dish-page-hero">
           <view class="delivery-dish">
-            <image class="delivery-photo" mode="aspectFill" src="{{deliveryDish.image}}" alt="" />
+            <image class="delivery-photo" mode="{{deliveryDish.image === '/assets/book-open-ink.png' ? 'center' : 'aspectFill'}}"
+              src="{{deliveryDish.image}}" alt="" binderror="coverImageError" data-cover="deliveryDish" data-source="{{deliveryDish.image}}" />
             <view class="delivery-dish-copy">
               <text class="recommend-title delivery-page-title" role="heading" aria-level="1">{{deliveryDish.name}}</text>
               <text class="sub">{{copy.deliveryIntro}}</text>
@@ -163,7 +166,8 @@
       </view>
       <block wx:if="{{detail}}">
         <view class="dish-page-hero">
-          <image class="dish-detail-photo" mode="aspectFill" src="{{detail.image}}" alt="{{detail.name}}" />
+          <image class="dish-detail-photo" mode="{{detail.image === '/assets/book-open-ink.png' ? 'center' : 'aspectFill'}}"
+            src="{{detail.image}}" alt="{{detail.name}}" binderror="coverImageError" data-cover="detail" data-source="{{detail.image}}" />
           <text class="sub dish-page-credit">{{detail.photoCredit}}</text>
           <text class="page-title dish-page-title" role="heading" aria-level="1">{{detail.name}}</text>
           <text class="sub">{{detail.tasteLabel}}</text>
@@ -229,7 +233,8 @@
             <view class="recommend-stage home-banner-stage" data-carousel="home" bindtouchstart="startCarouselSwipe" bindtouchend="endCarouselSwipe" bindtouchcancel="cancelCarouselSwipe">
               <view class="recommend-depth">
                 <image wx:for="{{homeBannerSlides}}" wx:key="id" class="recommend-photo recommend-{{item.position}}"
-                  mode="aspectFill" src="{{item.src}}" alt="{{item.alt}}" aria-label="{{item.alt}}" aria-hidden="{{!item.active}}" data-slot="{{item.id}}" />
+                  mode="aspectFill" src="{{item.src}}" alt="{{item.alt}}" aria-label="{{item.alt}}" aria-hidden="{{!item.active}}" data-slot="{{item.id}}"
+                  binderror="coverImageError" data-cover="homeBannerSlides" data-index="{{index}}" data-source="{{item.src}}" />
               </view>
               <button class="recommend-edge recommend-prev" bindtap="handle" data-action="homeBannerStep" data-value="-1" aria-label="{{copy.homeBannerPrevious}}：{{homeBannerPrev}}"></button>
               <button class="recommend-edge recommend-next" bindtap="handle" data-action="homeBannerStep" data-value="1" aria-label="{{copy.homeBannerNext}}：{{homeBannerNext}}"></button>
@@ -299,7 +304,9 @@
         <view class="recommend-deck" wx:if="{{resultDish}}">
           <view class="recommend-stage {{recommendPrev ? '' : 'recommend-single'}}" bindtouchstart="startCarouselSwipe" bindtouchend="endCarouselSwipe" bindtouchcancel="cancelCarouselSwipe" aria-label="{{copy.resultPhotos}}">
             <view class="recommend-depth">
-              <image class="recommend-photo recommend-{{item.side}}" mode="aspectFill" src="{{item.image}}" alt="{{item.name}}" aria-hidden="{{!item.active}}" data-slot="{{item.key}}" wx:for="{{recommendPhotos}}" wx:key="key" />
+              <image class="recommend-photo recommend-{{item.side}}" mode="{{item.image === '/assets/book-open-ink.png' ? 'center' : 'aspectFill'}}"
+                src="{{item.image}}" alt="{{item.name}}" aria-hidden="{{!item.active}}" data-slot="{{item.key}}" wx:for="{{recommendPhotos}}" wx:key="key"
+                binderror="coverImageError" data-cover="recommendPhotos" data-index="{{index}}" data-source="{{item.image}}" />
             </view>
             <button class="dish-cover-open" bindtap="handle" data-action="resultDetail" data-value="{{resultDish.id}}" aria-label="{{copy.viewAction}}{{resultDish.name}}{{copy.resultDetailSuffix}}"></button>
             <button class="recommend-edge recommend-prev" wx:if="{{recommendPrev}}" bindtap="handle" data-action="recommendStep" data-value="-1" aria-label="{{copy.previousDish}}：{{recommendPrev}}"></button>
@@ -553,7 +560,8 @@
         </button>
       </view>
       <view wx:if="{{libraryPhoto}}" class="sheet-scroll library-photo-viewport">
-        <image class="library-photo" src="{{libraryPhoto.image}}" mode="aspectFit" alt="{{libraryPhoto.name}}" />
+        <image class="library-photo" src="{{libraryPhoto.image}}" mode="{{libraryPhoto.image === '/assets/book-open-ink.png' ? 'center' : 'aspectFit'}}"
+          alt="{{libraryPhoto.name}}" binderror="coverImageError" data-cover="libraryPhoto" data-source="{{libraryPhoto.image}}" />
       </view>
       <scroll-view wx:if="{{!libraryPhoto}}" class="sheet-scroll" scroll-y="true">
         <view class="profile-avatar-options" wx:if="{{sheet === 'profileAvatar'}}">

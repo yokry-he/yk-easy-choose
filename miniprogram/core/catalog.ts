@@ -1,4 +1,5 @@
 import { recipes } from './recipes'
+import { flatMap } from './collections'
 
 // 原型只按收录配方筛选。复合调料中的受控食材也列入判断。
 // 已发布目录和旧筛选使用前六个主类的固定顺序，新主类只追加。
@@ -28,7 +29,7 @@ const groups = [
     '鲜肉生煎|3|浓香 不辣|猪肉 小麦 芝麻 大豆|dish-snack-01|生煎底部焦脆，面皮松软，咬开有鲜肉的汁水。','葱油饼|3|不辣|小麦 葱|dish-snack-02|层层饼皮煎得金黄，咬下去有葱香和酥脆感。','煎饼果子|0|不辣|小麦 鸡蛋 大豆|dish-snack-03|鸡蛋摊在薄饼上，包住脆饼，外软内脆。','红油抄手|1|辣|猪肉 小麦 辣椒 芝麻 大豆|dish-snack-04|抄手皮薄馅嫩，红油和调味汁带来辣香。','西安肉夹馍|4|浓香 不辣|猪肉 小麦 大豆|dish-snack-05|烙饼夹进剁碎的卤肉，饼香和肉香一口就能吃到。','虾饺|2|清淡 不辣|虾 小麦 猪肉|dish-snack-06|半透明皮裹着虾仁，蒸熟后口感弹嫩，滋味鲜。','海苔饭团|5|清淡 不辣|海苔 芝麻|dish-snack-07|海苔包住软糯米饭，入口有淡淡的鲜味，方便拿着吃。','芝麻汤圆|3|甜 不辣|芝麻 糯米|dish-snack-08|糯米皮柔软，咬开是绵密的黑芝麻甜馅。','烤红薯|0|清淡 不辣|红薯|dish-snack-09|红薯外皮烤出焦香，内里软糯甜润。','豆沙包|0|甜 不辣|小麦 红豆|dish-snack-10|松软的包子皮裹住红豆沙，适合想吃甜口点心时。'
   ]
 ]
-export const foods = groups.flatMap((rows, group) => rows.map(row => {
+export const foods = flatMap(groups, (rows, group) => rows.map(row => {
   const [name, cuisine, tags, parts, imageKey, description = ''] = row.split('|')
   const mealTags = ['午餐', '晚餐']
   if ([1, 2, 5].includes(group)) mealTags.push('早餐', '夜宵')

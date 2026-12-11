@@ -32,7 +32,7 @@ test('全量种子包含至少 500 道不重名的完整菜谱，每道菜保留
     assert.match(food.image, /^\/assets\/[a-z0-9-]+\.(?:jpg|png)$/, food.id)
     assert.equal(recipe.image, food.image, food.id)
     const filename = basename(food.image)
-    assert(['miniprogram/assets', 'data/catalog/assets'].some(dir => existsSync(join(root, dir, filename))), food.id)
+    assert(['miniprogram/assets', 'data/app-media/assets', 'data/catalog/assets'].some(dir => existsSync(join(root, dir, filename))), food.id)
     if (starterIds.has(food.id)) continue
     assert.equal(recipe.source?.url, recipe.recipeSource, food.id)
     for (const field of ['name', 'license', 'licenseUrl', 'adaptation']) {
@@ -53,7 +53,7 @@ test('每道菜使用一张自己的成品示意图，预览和菜谱指向同�
     assert(!paths.has(food.image), food.name + ' 与 ' + paths.get(food.image) + ' 共用图片 ' + food.image)
     paths.set(food.image, food.name)
     const filename = basename(food.image)
-    const directory = ['miniprogram/assets', 'data/catalog/assets'].find(dir => existsSync(join(root, dir, filename)))
+    const directory = ['miniprogram/assets', 'data/app-media/assets', 'data/catalog/assets'].find(dir => existsSync(join(root, dir, filename)))
     assert(directory, food.name + ' 的本地图片缺失')
     const hash = createHash('sha256').update(readFileSync(join(root, directory, filename))).digest('hex')
     assert(!content.has(hash), food.name + ' 与 ' + content.get(hash) + ' 图片内容相同')

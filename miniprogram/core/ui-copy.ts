@@ -324,7 +324,8 @@ const tasteLabels: Record<string, string> = {
   辣: '辣一点', 酸: '酸一点', 甜: '甜一点', 麻: '麻一点',
   清淡: '清淡点', 浓香: '香浓点', 酸甜: '酸甜', 不辣: '不辣'
 }
-const typeLabels = Object.fromEntries(foodTypeOptions.map(({ value }) => [value, value]))
+const typeLabels: Record<string, string> = {}
+for (const { value } of foodTypeOptions) typeLabels[value] = value
 const compactLimits: Record<string, number> = {
   single: 4, multiple: 4, restriction: 8, unlimited: 8, homeRandom: 12,
   themeSystem: 8, themeLight: 8, themeDark: 8, themePepper: 8, themeCeladon: 8, themeNight: 8,
@@ -341,11 +342,13 @@ function object(value: unknown): Record<string, unknown> {
 
 function mergeLabels<T extends Record<string, string>>(defaults: T, overrides: unknown, limit: (key: string, label: string) => number): T {
   const config = object(overrides)
-  return Object.fromEntries(Object.entries(defaults).map(([key, fallback]) => {
+  const labels: Record<string, string> = { ...defaults }
+  for (const [key, fallback] of Object.entries(defaults)) {
     const raw = Object.prototype.hasOwnProperty.call(config, key) ? config[key] : undefined
     const value = typeof raw === 'string' ? raw.trim() : ''
-    return [key, value && !/[\r\n\t]/.test(value) && Array.from(value).length <= limit(key, fallback) ? value : fallback]
-  })) as T
+    labels[key] = value && !/[\r\n\t]/.test(value) && Array.from(value).length <= limit(key, fallback) ? value : fallback
+  }
+  return labels as T
 }
 
 export function resolveUiConfig(overrides?: unknown) {

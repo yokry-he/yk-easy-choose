@@ -1220,10 +1220,13 @@ test('小程序各路由在微信按钮默认样式、各主题及不同宽度�
   const scratch = mkdtempSync(join(tmpdir(), 'easy-choose-layout-'))
   try {
     const preview = readFileSync(resolve(__dirname, '../preview/index.html'), 'utf8')
-    // 版面场景只显示随包图片。全量图片由目录回归另外读取，避免给每个 iframe 复制整座图库。
+    // 版面场景使用基础菜品、横幅和头像。扩展目录图片由目录回归另外读取。
     const fixture = preview.replace(/^const images=(.+);$/m, (_, encoded) => {
       const images = Object.entries(JSON.parse(encoded))
-        .filter(([url]) => existsSync(resolve(__dirname, '../miniprogram' + url)))
+        .filter(([url]) => existsSync(resolve(__dirname, '../miniprogram' + url)) ||
+          existsSync(resolve(__dirname, '../data/app-media' + url)) ||
+          (url.startsWith('/subpackages/avatars/assets/') &&
+            existsSync(resolve(__dirname, '../data/app-media/avatars', url.split('/').at(-1)))))
       return 'const images=' + JSON.stringify(Object.fromEntries(images)) + ';'
     })
     const wrapper = join(scratch, 'layout.html')

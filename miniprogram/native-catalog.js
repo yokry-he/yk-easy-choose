@@ -3,11 +3,12 @@ const { catalogHttpsOrigin, libraryPageUrl, parseLibraryPage, parseOnlineCatalog
 const { readCachedCatalog, writeCachedCatalog } = require('./catalog-cache')
 const { catalogUrl, demoDelivery } = require('./runtime-config')
 const { CHOICE_STORAGE_KEY, readStorage } = require('./choice-storage')
+const { dishPhotoUrl } = require('./native-media')
 
 function getChoiceModel() {
   const app = getApp()
   if (!app.choiceModel) {
-    app.choiceModel = new Model(readStorage(wx, CHOICE_STORAGE_KEY), undefined, { demoDelivery })
+    app.choiceModel = new Model(readStorage(wx, CHOICE_STORAGE_KEY), undefined, { demoDelivery, photoUrl: dishPhotoUrl })
     if (catalogHttpsOrigin(catalogUrl)) {
       const cache = parseOnlineCatalog(readCachedCatalog(wx, catalogUrl), catalogUrl)
       if (cache) app.choiceModel.setCatalog(cache, 'fallback')

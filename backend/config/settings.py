@@ -89,6 +89,9 @@ STATICFILES_DIRS = [('assets', ASSET_ROOT)]
 CATALOG_ASSET_ROOT = BASE_DIR.parent / 'data' / 'catalog' / 'assets'
 if CATALOG_ASSET_ROOT.is_dir():
     STATICFILES_DIRS.append(('assets', CATALOG_ASSET_ROOT))
+APP_MEDIA_ASSET_ROOT = BASE_DIR.parent / 'data' / 'app-media' / 'assets'
+if APP_MEDIA_ASSET_ROOT.is_dir():
+    STATICFILES_DIRS.append(('assets', APP_MEDIA_ASSET_ROOT))
 MEDIA_ROOT = Path(environ.get('YK_MEDIA_ROOT', BASE_DIR / 'uploads'))
 DATA_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
 FILE_UPLOAD_PERMISSIONS = 0o640

@@ -60,7 +60,7 @@
 | 外卖平台和附近的示例门店 | `recipes[].shops` 与可选的 `foods[].nearbyShops`，在「菜品菜谱」编辑后发布。旧快照缺少附近字段时按空列表处理 |
 | 页面文案、作者和反馈信息 | 后台 `uiConfig.text`，未配置项使用随包文案。头像分包直达时也加载同一接口 |
 | 历史、想吃清单、喜欢、黑名单、忌口、主题、头像选择与备料 | 本机保存。历史、清单和黑名单引用当前目录的菜品 ID，已下架记录仍可作为历史保留 |
-| 图标、横幅和头像素材 | 客户端随包资源。菜品和菜谱的配图地址来自目录接口 |
+| 图标、横幅和头像素材 | 随包内置图标和默认横幅，其余高清素材通过 `/app-media/v1/` 按需加载。已发布菜谱的配图地址来自目录接口 |
 
 目录刷新不会清空人份及勾选。直达菜谱时，首次成功联网后会用发布配方替换离线配方。已经开始备料的在线配方会在重新打开菜谱后切换版本。普通和生产网页预览分开缓存。单文件离线预览可独立打开。
 
@@ -83,7 +83,8 @@
 - `miniprogram/core/preparation.ts` 处理备料换算、勾选、替换和省略，`miniprogram/core/ingredient-counts.ts` 维护单件参考重量及数量显示。步骤以备料项目的固定标识引用用量，同一食材的用量只维护一次。
 - `miniprogram/pages/main/`、`miniprogram/pages/recommend/`、`miniprogram/pages/dish/`、`miniprogram/pages/recipe/`、`miniprogram/pages/delivery/` 分别提供首页、结果页、菜品详情、菜谱和外卖入口。各入口共用模板和样式。浏览器预览复用原生模板、样式和 TypeScript 逻辑。
 - `miniprogram/core/themes.ts` 集中定义主题色板及跟随系统的规则，首页、独立路由、头像分包和离线预览共用。
-- 头像原图缩为 512 × 512 JPG，随 `miniprogram/subpackages/avatars/` 分包加载。发布前请在实际 AppID 的《小程序用户隐私保护指引》中声明相册写入用途，并在真机验证授权、拒绝与重新保存。浏览器预览内嵌同一批图片。
+- 高清头像为 512 × 512 JPG，保存在 `data/app-media/avatars/`，小程序打开头像分包时按需加载。保存到相册使用已配置的 `request` 域名。断网时保留随包菜谱正文，加载失败的图片显示占位。浏览器预览内嵌原始图片，可离线浏览和下载。
+- 首页初始化和偏好恢复兼容缺少 `Array.prototype.flatMap` 与 `Object.fromEntries` 的微信运行环境。发布前在 iPhone 上关闭小程序后重新从体验码启动，分别检查联网和断网时的首页。
 - 扩展菜谱和配图在 [data/catalog](data/catalog/README.md)。浏览器离线版和后台导入共用这一目录，来源及许可按菜谱保存。
 - 更改源码后运行 `python3 scripts/build-preview.py`。需要 Python 3 和可在 PATH 找到的 TypeScript 编译器 `tsc`。生成器先执行严格类型检查，再写入单文件预览。
 - 小程序和浏览器预览共用 `miniprogram/shared/responsive.wxss` 中的字号、边距、页面间距及点击尺寸。微信原生顶部栏随四个主栏目更新名称，页面内仍显示带头像的品牌标题。
@@ -93,10 +94,10 @@
 - 独立 MySQL 服务定义在 `deploy/mysql/compose.yaml`。`python3 scripts/export-mysql-seed.py` 导出用于初始化的 SQL 快照。京东云部署和接下来的工程分工见 [京东云 Docker 部署记录](docs/京东云Docker部署记录.md)。
 - 后台源码在 `backend/`。本地开发可在 Python 3.12 环境安装 `backend/requirements.txt` 中的依赖，执行 `python backend/manage.py migrate` 和 `YK_DEBUG=1 python backend/manage.py runserver`。开发默认使用 SQLite，生产使用 MySQL 作为主库、PostgreSQL 作为备库。运行 `python backend/manage.py test catalog` 验证上传、发布、回退、公开读取及复制边界。
 - 界面功能图标取自 Lucide，授权文件见 `miniprogram/assets/LICENSE-lucide.txt`。品牌头像由 ImageGen 生成，描绘一位 Q 版古装侠客咬下一口刚蘸酱的葱饼。菜谱内可查看作者、图片许可及数据来源。照片经过缩放和显示裁切。
-  - 首页横幅 `miniprogram/assets/home-banner-*.jpg` 由 ImageGen 生成，采用暖色手绘画风，描绘双侠蘸饼、满桌家常菜、选口味、备料和想吃清单。原餐桌示意图 `taste-table.jpg` 供既有菜谱目录引用。
+  - 首页横幅由 ImageGen 生成。默认横幅随包，另外四张由 `data/app-media/assets/` 提供。原餐桌示意图 `taste-table.jpg` 供既有菜谱目录引用。
   - “我的饭桌”的 `profile-banner.jpg` 延续双人头像画风。横幅上的两张个人形象使用同系列的单人图。
   - 随包 61 道示例菜的配图由 ImageGen 按单道菜的品类和主要食材生成，菜谱详情标为成品示意。酸辣粉、麻婆豆腐和回锅肉使用横向封面，构图居中并保留完整碗盘，适合菜品库大卡片和方形缩略图。
-  - 旧线上目录和缓存识别到这三道菜的首发图片地址时，新客户端显示随包封面。首发照片保留给旧版目录，由小程序打包规则排除。
+  - 旧线上目录和缓存识别到这三道菜的首发图片地址时，新客户端加载横向封面。首发照片保存在 `data/catalog/assets/`，供旧版目录继续引用。
   - 首发酸辣粉照片，Ccxk68，CC BY-SA 4.0。 [原图](https://commons.wikimedia.org/wiki/File:Suanlafen.jpg) · [许可](https://creativecommons.org/licenses/by-sa/4.0/)
   - 首发麻婆豆腐照片，Sichuanfoodlover，CC BY-SA 4.0。 [原图](https://commons.wikimedia.org/wiki/File:Authentic_Mapo_Tofu.jpg) · [许可](https://creativecommons.org/licenses/by-sa/4.0/)
   - 首发回锅肉照片，Huangdan2060，CC BY 3.0。 [原图](https://commons.wikimedia.org/wiki/File:Hunan_cuisine,_twice-cooked_pork.jpg) · [许可](https://creativecommons.org/licenses/by/3.0/)

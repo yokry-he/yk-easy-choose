@@ -5,24 +5,7 @@
   "compileType": "miniprogram",
   "appid": "wx003dabc5ca331403",
   "packOptions": {
-    "ignore": [
-      {
-        "value": "assets/meal.jpg",
-        "type": "file"
-      },
-      {
-        "value": "assets/suanlafen.jpg",
-        "type": "file"
-      },
-      {
-        "value": "assets/mapo-tofu.jpg",
-        "type": "file"
-      },
-      {
-        "value": "assets/twice-cooked-pork.jpg",
-        "type": "file"
-      }
-    ],
+    "ignore": [],
     "include": []
   },
   "setting": {
@@ -32,7 +15,8 @@
       "typescript"
     ],
     "compileWorklet": false,
-    "minified": false,
+    "minified": true,
+    "minifyJS": true,
     "uglifyFileName": false,
     "uploadWithSourceMap": true,
     "enhance": false,

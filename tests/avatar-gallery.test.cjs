@@ -25,11 +25,6 @@ function setup(failure, { app = { choiceModel: { copy, state: { theme: 'system' 
   const calls = []
   const data = new ArrayBuffer(3)
   const fs = {
-    readFile({ filePath, success, fail }) {
-      calls.push(['read', filePath])
-      if (failure === 'read') fail({ errMsg: 'readFile:fail' })
-      else success({ data })
-    },
     writeFile({ filePath, data: bytes, success, fail }) {
       assert.equal(bytes, data)
       calls.push(['write', filePath])
@@ -44,6 +39,12 @@ function setup(failure, { app = { choiceModel: { copy, state: { theme: 'system' 
     getSystemInfoSync: () => ({ theme: 'dark' }),
     getStorageSync: key => key === CHOICE_STORAGE_KEY ? stored : undefined,
     getFileSystemManager: () => fs,
+    request({ url, responseType, success, fail }) {
+      assert.equal(responseType, 'arraybuffer')
+      calls.push(['request', url])
+      if (failure === 'offline') fail({ errMsg: 'request:fail' })
+      else success({ statusCode: failure === 'missing' ? 404 : 200, data })
+    },
     setNavigationBarTitle() {},
     setNavigationBarColor: colors => navigation.push(colors),
     saveImageToPhotosAlbum({ filePath, success, fail }) {
@@ -99,7 +100,10 @@ test('头像页保留已选图片，柔边与圆框头像各自成对展示', ()
   assert.deepEqual(groups, [['04', '05', '06', '07'], ['08', '09'], ['12', '13'], ['14', '15'], ['16', '17']])
   const config = JSON.parse(readFileSync(join(root, 'app.json'), 'utf8'))
   assert(config.subPackages.some(item => item.root === 'subpackages/avatars' && item.pages.includes('index')))
-  for (const { image } of page.data.avatarGroups.flatMap(group => group.items)) assert(existsSync(join(root, image)), image)
+  for (const { id, image } of page.data.avatarGroups.flatMap(group => group.items)) {
+    assert.equal(image, 'https://yokry.com/app-media/v1/avatars/' + id + '.jpg')
+    assert(existsSync(join(root, '../data/app-media/avatars', id + '.jpg')), image)
+  }
 })
 
 test('保存精确的选中头像，成功后回收中转文件，忽略连续点击与未知编号', async () => {
@@ -107,7 +111,7 @@ test('保存精确的选中头像，成功后回收中转文件，忽略连续�
   await save('10')
   assert.deepEqual(calls, [])
   await Promise.all([save('12'), save('13')])
-  assert.deepEqual(calls.map(([action]) => action), ['read', 'write', 'album', 'remove', 'toast'])
+  assert.deepEqual(calls.map(([action]) => action), ['request', 'write', 'album', 'remove', 'toast'])
   assert.match(calls[0][1], /\/12\.jpg$/)
   assert.match(calls[2][1], /^wxfile:\/\/usr\//)
   assert.equal(calls[2][1], calls[3][1])
@@ -119,19 +123,20 @@ test('相册权限被拒绝后显示设置入口，去设置不会再次自动�
   const { page, calls, save } = setup('denied')
   await save('09')
   assert.equal(page.data.avatarPermissionDenied, '09')
-  assert.deepEqual(calls.map(([action]) => action), ['read', 'write', 'album', 'remove'])
+  assert.deepEqual(calls.map(([action]) => action), ['request', 'write', 'album', 'remove'])
   page.openAlbumSettings()
   assert.equal(calls.at(-1)[0], 'settings')
   assert.equal(page.data.savingAvatar, '')
 })
 
-test('读取、写入中转文件或保存相册失败时释放保存状态，并提示可重试', async () => {
-  for (const failure of ['read', 'write', 'album']) {
+test('下载、写入中转文件或保存相册失败时释放保存状态，并提示可重试', async () => {
+  for (const failure of ['offline', 'missing', 'write', 'album']) {
     const { page, calls, save } = setup(failure)
     await save('07')
     assert.equal(page.data.avatarPermissionDenied, '')
     assert.equal(page.data.savingAvatar, '')
     assert.deepEqual(calls.at(-1), ['toast', copy.avatarSaveFailed])
-    if (failure === 'write') assert.deepEqual(calls.map(([action]) => action), ['read', 'write', 'remove', 'toast'])
+    if (failure === 'write') assert.deepEqual(calls.map(([action]) => action), ['request', 'write', 'remove', 'toast'])
+    if (failure === 'offline' || failure === 'missing') assert.deepEqual(calls.map(([action]) => action), ['request', 'toast'])
   }
 })

@@ -1,4 +1,5 @@
 import { foods, types, commonTypeCount, foodTypeOptions, subtypeOptions, foodSubtypes, matchesFoodTypes, meals, cuisines, tastes, matchesTastes, Food } from './catalog'
+import { flatMap } from './collections'
 import { PlatformId, Recipe, platforms, recipes } from './recipes'
 import { readPreparation, recipePreparationView, updatePreparation, RecipePreparation } from './preparation'
 import { resolveUiConfig } from './ui-copy'
@@ -47,7 +48,7 @@ const bundledFoods = byId(foods)
 function collectRestrictionData(food: Food, recipe?: Recipe) {
   const ingredients = [...food.parts, ...(recipe?.ingredients.map(item => item.name) ?? [])]
   return {
-    tags: [...new Set([...food.restricted, ...(recipe?.restricted ?? []), ...ingredients.flatMap(ingredientRestrictionTags)])],
+    tags: [...new Set([...food.restricted, ...(recipe?.restricted ?? []), ...flatMap(ingredients, ingredientRestrictionTags)])],
     labels: [...new Set(ingredients.map(restrictionIngredientLabel))]
   }
 }
@@ -117,7 +118,7 @@ export class Model {
   demoStore = ''
   typesExpanded = false
   constructor(stored?: Partial<State> & { group?: string }, uiOverrides?: unknown,
-    private readonly features: { demoDelivery?: boolean } = {}) {
+    private readonly features: { demoDelivery?: boolean, photoUrl?: (image: string) => string } = {}) {
     this.ui = resolveUiConfig(uiOverrides)
     if(stored) {
       const clean=fresh()
@@ -134,7 +135,7 @@ export class Model {
       if (clean.libraryLayout !== 'cards') clean.libraryLayout = 'list'
       if (!profileAvatars.some(avatar => avatar.id === clean.profileAvatar)) clean.profileAvatar = profileAvatars[0].id
       const excludedNames = new Set<string>()
-      clean.excluded = clean.excluded.flatMap(value => {
+      clean.excluded = flatMap(clean.excluded, value => {
         if (typeof value !== 'string') return []
         const name = normalizeRestrictionName(value)
         const key = name.toLowerCase()
@@ -436,11 +437,15 @@ export class Model {
     this.sheet = ''
     return ''
   }
+  private displayPhoto(image: string) {
+    return this.features.photoUrl?.(image) ?? image
+  }
+
   homeBannerView() {
     const copy = this.copy
     const homeBannerSlides = carouselOffsets.map(offset => {
       const banner = homeBanners[wrapIndex(this.homeBannerIndex + offset, homeBanners.length)]
-      return { id: banner.id, src: banner.src, title: copy[banner.title], alt: copy[banner.alt],
+      return { id: banner.id, src: this.displayPhoto(banner.src), title: copy[banner.title], alt: copy[banner.alt],
         active: offset === 0, position: cardPositions[offset + 2] }
     })
     return {
@@ -697,13 +702,13 @@ export class Model {
     const typeLabel = (type: string) => this.ui.types[type] ?? type
     const tasteLabel = (taste: string) => this.ui.tastes[taste] ?? taste
     const allFoods = [...this.foods.values()]
-    const availableTypes = new Set(allFoods.flatMap(food => [food.type, ...foodSubtypes(food)]))
+    const availableTypes = new Set(flatMap(allFoods, food => [food.type, ...foodSubtypes(food)]))
     const visibleTypes = types.filter(type => availableTypes.has(type) ||
       s.foodTypes.includes(type) || this.libType === type)
     const commonTypes = types.slice(0, commonTypeCount).filter(type => visibleTypes.includes(type))
     const availableCuisines = new Set(allFoods.map(food => food.cuisine))
     const availableTastes = tastes.filter(taste => allFoods.some(food => matchesTastes(food.tastes, [taste])))
-    const typeSections = (selected: string[]) => visibleTypes.flatMap(value => {
+    const typeSections = (selected: string[]) => flatMap(visibleTypes, value => {
       const items = subtypeOptions.filter(option => types[option.group] === value &&
         (availableTypes.has(option.value) || selected.includes(option.value)))
         .map(({ value: subtype }) => ({ value: subtype, label: typeLabel(subtype), on: selected.includes(subtype) }))
@@ -713,7 +718,7 @@ export class Model {
       const conflict = this.conflict(f), saved = s.saved.includes(f.id), blacklisted = blacklistedDishes.has(f.id)
       const blocked = blacklisted || conflict.length > 0
       const recipe = this.recipes.get(f.id)
-      return {...f,name:f.name || f.id,typeLabel:typeLabel(f.type),icon:icon(groupIcons[f.group]),tags:[typeLabel(f.type),f.cuisine,...f.tastes.map(tasteLabel)].join(' · '),
+      return {...f,image:this.displayPhoto(f.image),name:f.name || f.id,typeLabel:typeLabel(f.type),icon:icon(groupIcons[f.group]),tags:[typeLabel(f.type),f.cuisine,...f.tastes.map(tasteLabel)].join(' · '),
         hasRecipe: Boolean(recipe), photoCredit: recipe?.photoCredit ?? copy.photoIllustration,
         description: f.description, mealsLabel: meals.filter(meal => f.meals.includes(meal)).join(' · '), tasteLabel: f.tastes.map(tasteLabel).join(' · '),
         partsLabel: f.parts.join('、'), blocked, blacklisted, liked: likedDishes.has(f.id),
@@ -746,12 +751,12 @@ export class Model {
         key: (this.recommendPosition + offset) + ':' + card.id,
         id: card.id,
         name: this.foods.get(card.id)?.name || card.id,
-        image: card.image,
+        image: this.displayPhoto(card.image),
         side: cardPositions[offset + 2],
         active: offset === 0
       }
     }) : activeFood ? [{ key: activeFood.id, id: activeFood.id, name: activeFood.name || activeFood.id,
-      image: activeFood.image, side: 'front', active: true }] : []
+      image: this.displayPhoto(activeFood.image), side: 'front', active: true }] : []
     const restrictionMatches = this.recipeOpen ? this.recipeRestrictionMatches() : []
     const recipeBlacklisted = this.recipeOpen && this.isBlacklisted(this.recipePageId)
     const recipeBlocked = recipeBlacklisted || restrictionMatches.length > 0
@@ -763,6 +768,7 @@ export class Model {
       s.excluded, this.onlyPendingPrep, copy) : undefined
     const recipeDetail = activeRecipe && preparation ? {
       ...activeRecipe,
+      image: this.displayPhoto(activeRecipe.image),
       name: openedRecipe.food.name || activeRecipe.id,
       blacklisted: recipeBlacklisted,
       restrictionMatches,
@@ -792,12 +798,12 @@ export class Model {
     const canConfirmMeal = Boolean(this.resultMode && !chosenMeal && activeFood && activeFood.id === mealDish?.id &&
       !this.isBlocked(activeFood) && (!this.recipeOpen || (!recipeBlocked && this.recipes.has(activeFood.id))))
     const photo = this.sheet === 'libraryPhoto' ? this.foods.get(this.libraryPhotoId) : undefined
-    const libraryPhoto = photo ? { name: photo.name || photo.id, image: photo.image } : null
+    const libraryPhoto = photo ? { name: photo.name || photo.id, image: this.displayPhoto(photo.image) } : null
     const sheetTitle = libraryPhoto?.name ?? sheetTitles[this.sheet] ?? ''
     const profileAvatar = profileAvatars.find(avatar => avatar.id === s.profileAvatar) ?? profileAvatars[0]
     const childBackLabel = this.detailOpen ? copy.backDetail : this.resultMode ? copy.backResult : copy.backHome
     // 先隐藏拉黑记录再计数和分页，移出黑名单后恢复原有记录与顺序。
-    const savedFoods = s.saved.flatMap(id => {
+    const savedFoods = flatMap(s.saved, id => {
       const food = this.foods.get(id)
       return food && !blacklistedDishes.has(id) ? [food] : []
     })
@@ -836,14 +842,14 @@ export class Model {
       recommendPrev: hasNeighbors ? recommendPhotos[1].name : '',
       recommendNext: hasNeighbors ? recommendPhotos[3].name : '',
       recommendCurrent: recommended ? {
-        id: recommended.id, description: recommended.description, image: recommended.image,
+        id: recommended.id, description: recommended.description, image: this.displayPhoto(recommended.image),
         saved: s.saved.includes(recommended.id)
       } : null,
       recipeDetail, recipeOpen: this.recipeOpen, recipeBlocked,
       recipeBackLabel: childBackLabel,
       deliveryOpen: this.deliveryOpen, deliveryBlocked, deliveryWarning, deliveryBackLabel: childBackLabel,
       deliveryPlatforms: deliveryTabs.map(platform => ({ ...platform, on: platform.id === this.deliveryPlatform })),
-      deliveryLabel, deliveryShops, deliveryDish: deliveryDish ? { id: deliveryDish.id, name: deliveryName, image: deliveryDish.image } : null,
+      deliveryLabel, deliveryShops, deliveryDish: deliveryDish ? { id: deliveryDish.id, name: deliveryName, image: this.displayPhoto(deliveryDish.image) } : null,
       showNearby,
       deliveryNotice: deliveryShops.some(shop => shop.name === this.demoStore)
         ? [copy.deliverySimulated, deliveryLabel, this.demoStore, deliveryName].join(' · ') : '',
