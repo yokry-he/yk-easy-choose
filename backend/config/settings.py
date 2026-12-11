@@ -15,6 +15,9 @@ def secret(name):
     return Path(filename).read_text().strip() if filename else environ.get(name, '')
 
 
+WECHAT_APP_ID = environ.get('YK_WECHAT_APP_ID', '')
+WECHAT_APP_SECRET = secret('YK_WECHAT_APP_SECRET')
+
 SECRET_KEY = secret('YK_SECRET_KEY')
 if DEPLOYED and not SECRET_KEY:
     raise ImproperlyConfigured('请为部署环境配置 YK_SECRET_KEY_FILE')

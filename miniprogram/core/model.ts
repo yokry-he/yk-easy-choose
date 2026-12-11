@@ -684,6 +684,7 @@ export class Model {
     const assignedCategories = new Map(s.customRestrictionCategories.map(({ name, category }) => [name, category]))
     const customRestrictions = s.excluded.filter(name => !isPresetRestriction(name))
     const likedDishes = new Set(s.likedDishes)
+    const blacklistedDishes = new Set(s.blacklist.map(entry => entry.id))
     const names = [copy.navHome, copy.navLibrary, copy.navHistory, copy.navProfile]
     const mealLabels = { cook: copy.cook, delivery: copy.orderDelivery }
     const platformLabels = { meituan: copy.platformMeituan, taobao: copy.platformTaobao, douyin: copy.platformDouyin }
@@ -691,7 +692,7 @@ export class Model {
     const sheetTitles: Record<string, string> = {
       libFilters: copy.sheetFilters, exclude: copy.sheetExclude,
       avatars: copy.avatarMenu, profileAvatar: copy.profileAvatarTitle,
-      about: copy.sheetAbout, confirm: copy.sheetErase
+      about: copy.sheetAbout, confirm: copy.sheetErase, wechatProfile: copy.wechatProfileTitle
     }
     const typeLabel = (type: string) => this.ui.types[type] ?? type
     const tasteLabel = (taste: string) => this.ui.tastes[taste] ?? taste
@@ -709,7 +710,7 @@ export class Model {
       return items.length ? [{ value, label: typeLabel(value), items }] : []
     })
     const foodView=(f:Food)=>{
-      const conflict = this.conflict(f), saved = s.saved.includes(f.id), blacklisted = this.isBlacklisted(f.id)
+      const conflict = this.conflict(f), saved = s.saved.includes(f.id), blacklisted = blacklistedDishes.has(f.id)
       const blocked = blacklisted || conflict.length > 0
       const recipe = this.recipes.get(f.id)
       return {...f,name:f.name || f.id,typeLabel:typeLabel(f.type),icon:icon(groupIcons[f.group]),tags:[typeLabel(f.type),f.cuisine,...f.tastes.map(tasteLabel)].join(' · '),
@@ -795,12 +796,14 @@ export class Model {
     const sheetTitle = libraryPhoto?.name ?? sheetTitles[this.sheet] ?? ''
     const profileAvatar = profileAvatars.find(avatar => avatar.id === s.profileAvatar) ?? profileAvatars[0]
     const childBackLabel = this.detailOpen ? copy.backDetail : this.resultMode ? copy.backResult : copy.backHome
+    // 先隐藏拉黑记录再计数和分页，移出黑名单后恢复原有记录与顺序。
     const savedFoods = s.saved.flatMap(id => {
       const food = this.foods.get(id)
-      return food ? [food] : []
+      return food && !blacklistedDishes.has(id) ? [food] : []
     })
+    const historyEntries = s.history.filter(entry => !blacklistedDishes.has(entry.id))
     const activityList = this.section === '历史' ? 'history' : this.section === '黑名单' ? 'blacklist' : 'saved'
-    const activityCounts = { saved: savedFoods.length, history: s.history.length, blacklist: s.blacklist.length }
+    const activityCounts = { saved: savedFoods.length, history: historyEntries.length, blacklist: s.blacklist.length }
     const missingIcon = icon('book-open')
     return {copy,tab:this.tab,section:this.section,sheet:this.sheet,query:this.query,...appearance,
       ...this.homeBannerView(),
@@ -886,7 +889,7 @@ export class Model {
       }),
       saved: savedFoods.slice(0, this.activityLimit).map(food => ({ ...foodView(food), key: food.id })),
       canDrawSaved:this.pool('saved').length>0,
-      history:s.history.slice(0, this.activityLimit).map(e=>{
+      history:historyEntries.slice(0, this.activityLimit).map(e=>{
         const date=new Date(e.time), food=this.foods.get(e.id)
         const unavailable = { id: e.id, name: e.name || bundledFoods.get(e.id)?.name || e.id,
           image: missingIcon, icon: missingIcon, blocked: true, warning: copy.detailMissing }

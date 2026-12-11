@@ -455,9 +455,8 @@
                   <text class="action-label">{{copy.historyRepeat}}</text>
                 </button>
                 <button wx:if="{{activityList === 'saved' || (activityList === 'history' ? item.available : false)}}" class="mini row-blacklist-button"
-                  bindtap="handle" data-action="{{item.blacklisted ? 'blacklistRemove' : 'blacklistAdd'}}" data-entry="{{item.key}}"
-                  data-value="{{item.id}}" aria-label="{{(item.blacklisted ? copy.blacklistRemove : copy.blacklistAdd) + '：' + item.name}}">
-                  <text class="action-label">{{item.blacklisted ? copy.blacklistRowRemove : copy.blacklistRowAdd}}</text>
+                  bindtap="handle" data-action="blacklistAdd" data-value="{{item.id}}" aria-label="{{copy.blacklistAdd}}：{{item.name}}">
+                  <text class="action-label">{{copy.blacklistRowAdd}}</text>
                 </button>
                 <button wx:if="{{activityList === 'history'}}" class="mini history-delete" bindtap="handle" data-action="deleteEntry" data-value="{{item.key}}" aria-label="{{copy.historyDeletePrefix}}{{item.name}}{{copy.historyDeleteSuffix}}">
                   <image class="ico" src="/assets/x-ink.png" />
@@ -494,16 +493,24 @@
           <image class="profile-banner-art" src="/assets/profile-banner.jpg" mode="aspectFill" alt="" />
           <view class="profile-banner-wash"></view>
         </view>
-        <button class="profile-avatar-button" bindtap="handle" data-action="sheet" data-value="profileAvatar" aria-label="{{copy.profileAvatarTitle}}">
-          <image class="profile-avatar" src="{{profileAvatarImage}}" mode="aspectFill" alt="" />
+        <button class="profile-avatar-button" bindtap="handle" data-action="sheet" data-value="{{accountSignedIn ? 'wechatProfile' : 'profileAvatar'}}"
+          aria-label="{{accountSignedIn ? copy.wechatProfileEdit : copy.profileAvatarTitle}}">
+          <image class="profile-avatar" src="{{accountAvatar || profileAvatarImage}}" mode="aspectFill" alt="" />
           <image class="profile-avatar-chevron" src="/assets/chevron-right-ink.png" mode="aspectFit" alt="" />
         </button>
         <view class="profile-copy">
-          <text class="profile-title">{{copy.profileHeading}}</text>
+          <text class="profile-title">{{accountNickname || copy.profileHeading}}</text>
           <text class="profile-note">{{excludedCount}} {{copy.profileRestrictions}}</text>
         </view>
       </view>
       <view class="settings setting-stack">
+        <button wx:if="{{accountAvailable}}" class="setting-row" bindtap="handle"
+          data-action="{{accountSignedIn ? 'wechatLogout' : 'wechatLogin'}}" disabled="{{accountPending}}">
+          <image class="ico" src="/assets/user-round-ink.png" alt="" />
+          <text class="grow">{{accountSignedIn ? copy.wechatLogout : copy.wechatLogin}}</text>
+          <text wx:if="{{accountPending || accountSignedIn}}" class="sub">{{accountPending ? copy.wechatAccountProcessing : copy.wechatSignedIn}}</text>
+          <image class="ico" src="/assets/chevron-right-ink.png" alt="" />
+        </button>
         <view class="theme-panel">
           <text class="heading theme-heading" role="heading" aria-level="2">{{copy.sheetTheme}}</text>
           <text class="sub theme-hint">{{copy.themeHint}}</text>
@@ -556,6 +563,24 @@
             <text class="profile-avatar-check" wx:if="{{item.on}}" aria-hidden="true">✓</text>
           </button>
         </view>
+        <form wx:if="{{sheet === 'wechatProfile'}}" bindsubmit="submitWechatProfile">
+          <view class="wechat-profile-fields">
+            <button class="secondary wechat-profile-avatar" open-type="chooseAvatar" bindchooseavatar="chooseWechatAvatar" disabled="{{accountPending}}">
+              <image class="wechat-profile-avatar-image" src="{{accountAvatarDraft || accountAvatar || profileAvatarImage}}" mode="aspectFill" alt="" />
+              <text class="action-label">{{copy.wechatProfileAvatar}}</text>
+              <image class="ico" src="/assets/chevron-right-ink.png" mode="aspectFit" alt="" />
+            </button>
+            <label class="wechat-profile-name" for="wechat-profile-nickname">
+              <text class="wechat-profile-label">{{copy.wechatProfileNickname}}</text>
+              <input id="wechat-profile-nickname" class="wechat-profile-input" type="nickname" name="nickname" maxlength="32"
+                value="{{accountNickname}}" placeholder="{{copy.wechatProfileNicknameHint}}" placeholder-class="theme-placeholder"
+                aria-label="{{copy.wechatProfileNickname}}" disabled="{{accountPending}}" />
+            </label>
+            <button class="primary wechat-profile-save" form-type="submit" loading="{{accountPending}}" disabled="{{accountPending}}">
+              <text class="action-label">{{copy.wechatProfileSave}}</text>
+            </button>
+          </view>
+        </form>
         <block wx:if="{{sheet === 'libFilters'}}">
           <view class="optgroup">
             <text class="optlabel">{{copy.foodTypes}}</text>
@@ -677,7 +702,7 @@
           <button class="secondary" bindtap="handle" data-action="clearAll" data-value="" >{{copy.eraseConfirm}}</button>
         </block>
       </scroll-view>
-      <view wx:if="{{sheet === 'libraryPhoto' ? false : sheet !== 'profileAvatar'}}" class="sheet-footer">
+      <view wx:if="{{sheet === 'libraryPhoto' ? false : (sheet === 'profileAvatar' ? false : sheet !== 'wechatProfile')}}" class="sheet-footer">
         <button class="done sheet-back" bindtap="handle" data-action="close">{{copy.done}}</button>
       </view>
     </view>

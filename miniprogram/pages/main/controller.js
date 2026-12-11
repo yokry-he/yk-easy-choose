@@ -1,6 +1,8 @@
 const { getChoiceModel, refreshCatalog, requestLibraryPage } = require('../../native-catalog')
 const { CHOICE_STORAGE_KEY } = require('../../choice-storage')
 const { applyNativeAppearance } = require('../../native-appearance')
+const { accountUrl } = require('../../runtime-config')
+const { createWechatAccount } = require('../../wechat-account')
 
 const HOME_URL = '/pages/main/index'
 const RECOMMEND_URL = '/pages/recommend/index'
@@ -32,6 +34,7 @@ function createPage(page = 'main') {
   return {
     onLoad(options = {}) {
       this.model = getChoiceModel()
+      if (page === 'main' && accountUrl) this.wechatAccount = createWechatAccount(wx, accountUrl)
       if (recommendPage) {
         const mode = Object.values(resultActions).includes(options.mode) ? options.mode : 'recommend'
         this.model.openResult(mode, routeValue(options.value || options.group))
@@ -58,6 +61,7 @@ function createPage(page = 'main') {
       }
       if (wx.onThemeChange) wx.onThemeChange(this.onTheme)
       this.renderView()
+      this.checkWechatAccount()
       refreshCatalog()
     },
 
@@ -122,8 +126,71 @@ function createPage(page = 'main') {
       this.setData({ [`${list}[${index}].image`]: item.icon })
     },
 
+    checkWechatAccount() {
+      if (this.model.tab === 3 && this.wechatAccount?.signedIn) return this.updateWechatAccount('refresh')
+    },
+
+    chooseWechatAvatar({ detail }) {
+      if (this.model.sheet !== 'wechatProfile' || this.wechatAccountPending || !detail?.avatarUrl) return
+      this.wechatAvatarDraft = detail.avatarUrl
+      this.setData({ accountAvatarDraft: this.wechatAvatarDraft })
+    },
+
+    submitWechatProfile({ detail }) {
+      if (this.model.sheet !== 'wechatProfile') return
+      const nickname = String(detail?.value?.nickname ?? '').trim()
+      if (!nickname || Array.from(nickname).length > 32) {
+        wx.showToast({ title: this.model.copy.wechatNicknameInvalid, icon: 'none' })
+        return
+      }
+      return this.updateWechatAccount('saveProfile', { nickname, avatarPath: this.wechatAvatarDraft })
+    },
+
+    async updateWechatAccount(operation, value) {
+      const account = this.wechatAccount
+      if (!account || this.wechatAccountPending) return
+      this.wechatAccountPending = true
+      this.renderView()
+      try {
+        const needsProfile = await account[operation](value)
+        if (operation === 'signIn' && needsProfile && this.model.tab === 3) {
+          this.wechatAvatarDraft = ''
+          this.model.action('sheet', 'wechatProfile')
+        }
+        if (operation === 'saveProfile') {
+          this.wechatAvatarDraft = ''
+          if (this.model.sheet === 'wechatProfile') this.model.action('close', '')
+        }
+      } catch (reason) {
+        if (operation !== 'refresh') {
+          const { copy } = this.model
+          const messages = {
+            privacy: copy.wechatPrivacyRequired, unavailable: copy.wechatLoginUnavailable,
+            expired: copy.wechatLoginExpired, rate: copy.wechatLoginRateLimited,
+            invalid_nickname: copy.wechatNicknameInvalid, invalid_avatar: copy.wechatAvatarInvalid,
+            session: copy.wechatSessionExpired
+          }
+          const fallback = operation === 'signOut' ? copy.wechatLogoutFailed
+            : operation === 'saveProfile' ? copy.wechatProfileFailed : copy.wechatLoginFailed
+          const title = messages[reason?.message] || fallback
+          if (reason?.message === 'session' && this.model.sheet === 'wechatProfile') this.model.action('close', '')
+          wx.showToast({ title, icon: 'none' })
+        }
+      } finally {
+        this.wechatAccountPending = false
+        this.renderView()
+      }
+    },
+
     renderView() {
       const data = this.model.view(this.systemDark)
+      data.accountAvailable = Boolean(this.wechatAccount)
+      data.accountPending = Boolean(this.wechatAccountPending)
+      data.accountSignedIn = Boolean(this.wechatAccount?.signedIn)
+      const profile = this.wechatAccount?.profile
+      data.accountNickname = profile?.nickname || ''
+      data.accountAvatar = profile?.avatar || ''
+      data.accountAvatarDraft = this.wechatAvatarDraft || ''
       // 旧的外卖分享路径保留返回入口，并显示未开放提示。
       if (deliveryPage && !data.deliveryAvailable) data.deliveryOpen = true
       if (!data.libraryPage || this.pendingLibraryPage?.revision !== data.libraryRevision) this.pendingLibraryPage = null
@@ -144,6 +211,13 @@ function createPage(page = 'main') {
 
     handle(event) {
       const { action, value } = event.currentTarget.dataset
+      if (action === 'sheet' && value === 'wechatProfile') {
+        if (!this.wechatAccount?.signedIn) return
+        this.wechatAvatarDraft = ''
+      }
+      if (action === 'wechatLogin' || action === 'wechatLogout') {
+        return this.updateWechatAccount(action === 'wechatLogin' ? 'signIn' : 'signOut')
+      }
       const unavailable = this.model.deliveryUnavailableMessage(action)
       if (unavailable) {
         wx.showToast({ title: unavailable, icon: 'none' })
@@ -198,6 +272,7 @@ function createPage(page = 'main') {
       const { tab, sheet } = this.model
       const confirmingMeal = (recipePage || deliveryPage) && action === 'confirmMeal' && this.data?.canConfirmMeal
       const message = this.model.action(action, String(value ?? ''))
+      if (action === 'clearAll') this.wechatAccount?.clear()
       if (confirmingMeal && !message) {
         saveModel(this.model)
         // 确认吃法回到选定结果，页面的返回按钮只退回上一级。
@@ -206,6 +281,7 @@ function createPage(page = 'main') {
       }
       if (tab !== this.model.tab || sheet !== this.model.sheet) wx.hideToast()
       this.renderView()
+      if (tab !== this.model.tab) this.checkWechatAccount()
       if (!saveModel(this.model)) return
       if (message) wx.showToast({ title: message, icon: 'none' })
       if (['nav', 'draw', 'again', 'drawCookable', 'confirmMeal', 'libraryToggleLikes'].includes(action)) wx.pageScrollTo({ scrollTop: 0, duration: 0 })

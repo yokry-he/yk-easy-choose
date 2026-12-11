@@ -84,6 +84,16 @@
 .screen .profile-avatar-option{position:relative;display:grid;justify-items:center;gap:9px;box-sizing:border-box;width:100%;min-width:0;margin:0;padding:12px 8px;border:2px solid var(--border);border-radius:16px;background:var(--paper);color:var(--ink);font:inherit;line-height:1.35}
 .screen .profile-avatar-option-current{background:var(--sage);border-color:var(--solid)}
 .profile-avatar-choice{display:block;width:86px;height:86px;border-radius:50%;background:var(--hero);object-fit:cover}
+.profile-copy .profile-title{overflow-wrap:break-word}
+/* 微信原生 form 有内部包装层，字段间距由内部 view 管理。 */
+.wechat-profile-fields .wechat-profile-avatar,.wechat-profile-fields .wechat-profile-save{width:100%;margin:0}
+.wechat-profile-fields .wechat-profile-avatar{justify-content:flex-start;gap:0;padding:var(--panel-gap) var(--panel-padding)}
+.wechat-profile-avatar-image{display:block;flex:none;width:var(--tap-size);height:var(--tap-size);border-radius:50%;background:var(--hero);object-fit:cover}
+.wechat-profile-avatar .action-label{flex:1;min-width:0;margin:0 var(--panel-gap);text-align:left}
+.wechat-profile-fields .wechat-profile-name,.wechat-profile-fields .wechat-profile-save{margin-top:var(--section-gap)}
+.wechat-profile-name{display:block;min-width:0}
+.wechat-profile-label{display:block;margin-bottom:var(--panel-gap);font-size:var(--font-control);font-weight:700;line-height:1.4}
+.wechat-profile-input{display:block;box-sizing:border-box;width:100%;height:var(--tap-size);padding:0 var(--panel-padding);border:1px solid var(--border);border-radius:13px;background:var(--paper);font-size:var(--font-control);color:var(--ink)}
 .profile-avatar-label{min-width:0;max-width:100%;overflow-wrap:break-word;font-weight:700}
 .profile-avatar-check{position:absolute;top:7px;right:7px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--solid);color:var(--on-solid);font-size:12px}
 .profile-avatar-button:focus-visible,.profile-avatar-option:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

@@ -193,11 +193,10 @@ export const defaultCopy = {
   prepRestrictionReview: "核对配料",
   blacklistTab: "黑名单",
   blacklistEmpty: "黑名单还是空的",
-  blacklistHint: "加入黑名单的菜品会从推荐、抽选和菜品库中排除。",
+  blacklistHint: "拉黑的菜品只在这里显示，移出后恢复原有的想吃清单和历史记录。",
   blacklistAdd: "加入黑名单",
   blacklistRemove: "移出黑名单",
   blacklistRowAdd: "拉黑",
-  blacklistRowRemove: "解除拉黑",
   blacklistedDish: "已加入黑名单",
   statusBlacklisted: "已加入黑名单",
   statusBlacklistRemoved: "已移出黑名单",
@@ -223,7 +222,7 @@ export const defaultCopy = {
   eraseDeviceDataHint: "将删除历史、清单、喜欢的菜、黑名单、忌口和备料记录，并恢复默认主题和头像形象。",
   eraseConfirm: "确认清除",
   done: "完成",
-  version: "1.0.0",
+  version: "1.0.1",
   previewTitle: "微信小程序交互预览",
   homeBannerLabel: "首页横幅",
   homeBannerDuo: "双侠蘸饼",
@@ -251,6 +250,26 @@ export const defaultCopy = {
   sheetTheme: "外观主题",
   sheetAbout: "关于点饼点酱",
   about: "关于小程序",
+  wechatLogin: "微信登录",
+  wechatLogout: "退出微信登录",
+  wechatSignedIn: "已登录",
+  wechatAccountProcessing: "正在处理",
+  wechatPrivacyRequired: "同意隐私保护指引后可登录",
+  wechatLoginUnavailable: "微信登录暂未开放",
+  wechatLoginExpired: "登录凭证已过期，请重试",
+  wechatLoginRateLimited: "登录操作过于频繁，请稍后再试",
+  wechatLoginFailed: "登录失败，请稍后重试",
+  wechatLogoutFailed: "退出失败，请稍后重试",
+  wechatProfileTitle: "微信资料",
+  wechatProfileEdit: "编辑微信资料",
+  wechatProfileAvatar: "选择头像",
+  wechatProfileNickname: "昵称",
+  wechatProfileNicknameHint: "填写昵称",
+  wechatProfileSave: "保存资料",
+  wechatNicknameInvalid: "请输入 1 到 32 个字符的昵称",
+  wechatAvatarInvalid: "请选择不超过 1 MB 的 JPG、PNG 或 WebP 头像",
+  wechatProfileFailed: "资料保存失败，请稍后重试",
+  wechatSessionExpired: "登录已失效，请重新登录",
   sheetErase: "清除本机数据？",
   photoIllustration: "AI 生成的成品示意",
   currentRestrictionConflict: "与当前忌口冲突",
@@ -336,7 +355,7 @@ export function resolveUiConfig(overrides?: unknown) {
   // 历史发布快照和本机缓存可能带有原型的默认名称和版本。
   if (previousBrandNames.includes(text.brand)) text.brand = defaultCopy.brand
   if (previousBrandNames.some(name => text.sheetAbout === `关于${name}`)) text.sheetAbout = defaultCopy.sheetAbout
-  if (text.version === '0.1.0') text.version = defaultCopy.version
+  if (['0.1.0', '1.0.0'].includes(text.version)) text.version = defaultCopy.version
   if (text.profileHeading === '我的用餐偏好') text.profileHeading = defaultCopy.profileHeading
   if (text.restrictionHint === '选中要避开的食材，立即应用到抽菜、菜库和清单。按示例配方筛选，实际用料请自行核实。') {
     text.restrictionHint = defaultCopy.restrictionHint
